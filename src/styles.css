@@ -868,13 +868,6 @@ body:not(.endless-mode-active) {
 }
 
 /* Gift grid rows based on data-rows attribute */
-#current-build-section:not(.build-endless) #build-gifts[data-rows="2"] {
-    display: grid;
-    grid-template-columns: repeat(6, auto);
-    grid-template-rows: repeat(2, auto);
-    gap: 0.35rem;
-}
-
 #current-build-section.build-endless #build-gifts[data-rows="4"] {
     display: grid;
     grid-template-columns: repeat(6, auto);
@@ -1053,6 +1046,13 @@ body:not(.endless-mode-active) {
     #current-build-section.build-endless #build-gifts {
         grid-template-columns: repeat(6, auto);
         gap: 0.2rem;
+    }
+
+    #current-build-section:not(.build-endless) #build-gifts[data-rows="2"] {
+        display: grid;
+        grid-template-columns: repeat(6, auto);
+        grid-template-rows: repeat(2, auto);
+        gap: 0.35rem;
     }
 
     #current-build-section:not(.build-endless) .build-slots-container,

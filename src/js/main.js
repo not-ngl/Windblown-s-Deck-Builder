@@ -78,6 +78,7 @@ function buildEquipmentRowHTML() {
 function buildBuildSectionNormalHTML() {
     const hexCount = getHexSlotCount();
     const giftCount = getGiftSlotCount();
+    const giftRows = Math.ceil(giftCount / 6);
 
     let hexSlotsHTML = '';
     for (let i = 0; i < hexCount; i++) {
@@ -101,7 +102,7 @@ function buildBuildSectionNormalHTML() {
                 </div>
 
                 <div class="build-category-group" id="group-gifts">
-                    <div class="build-category" id="build-gifts">
+                    <div class="build-category" id="build-gifts" data-rows="${giftRows}">
                         ${giftSlotsHTML}
                     </div>
                 </div>
