@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windblown's Deck Builder</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
+</head>
+<body>
+  <div class="fixed-header">
+    <div class="logo-container">
+      <img src="./assets/wdb-logo.png" alt="Windblown's deck builder" style="height:40px; margin-top:6px" />
+    </div>
+
+    <div class="version-selector-container">
+      <div class="version-selector">
+        <select id="version-select" title="Select version. Note: Gear descriptions reflect the latest game version only, not version-specific.">
+        </select>
+      </div>
+    </div>
+  </div>
+    <main>
+        <section class="categories-container">
+            <nav id="tabs-wrapper" class="tabs-wrapper">
+                <button class="tab-btn active" data-tab="weapons">
+                    <img src="./assets/wiki/Weapons_Icon.png" alt="" class="tab-icon">
+                    <span class="tab-info" id="tab-info-weapons">0/8</span>
+                </button>
+                <button class="tab-btn" data-tab="trinkets">
+                    <img src="./assets/wiki/Trinkets_Icon.png" alt="" class="tab-icon">
+                    <span class="tab-info" id="tab-info-trinkets">0/8</span>
+                </button>
+                <button class="tab-btn" data-tab="magifishes">
+                    <img src="./assets/wiki/Magifishes_Icon.png" alt="" class="tab-icon">
+                    <span class="tab-info" id="tab-info-magifishes">0/2</span>
+                </button>
+                <button class="tab-btn" data-tab="gifts">
+                    <img src="./assets/wiki/Gifts_Icon.png" alt="" class="tab-icon">
+                    <span class="tab-info" id="tab-info-gifts">0/35</span>
+                </button>
+                <button class="tab-btn" data-tab="hexes">
+                    <img src="./assets/wiki/Hexes_Icon.png" alt="" class="tab-icon">
+                    <span class="tab-info" id="tab-info-hexes">0/8</span>
+                </button>
+            </nav>
+
+            <section id="weapons" class="category-panel active"></section>
+            <section id="trinkets" class="category-panel"></section>
+            <section id="magifishes" class="category-panel"></section>
+            <section id="gifts" class="category-panel"></section>
+            <section id="hexes" class="category-panel"></section>
+        </section>
+
+        <aside id="deck-summary">
+            <div id="deck-grid" class="deck-grid"></div>
+	    <div id="global-total" class="global-total" style="display:none"></div>
+
+            <div class="actions">
+                <button id="btn-export">Export</button>
+                <button id="btn-import">Import</button>
+                <button id="btn-reset">Reset</button>
+		<button id="btn-fresh-file">Fresh File</button>
+                <input type="file" id="import-file" accept=".json" hidden>
+            </div>
+
+	    <p class="copyright-notice sidebar-copyright">
+	        © Motion Twin • Icons & data from <a href="https://windblown.wiki.gg/" target="_blank" rel="noopener">Windblown Wiki</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>) • by ngl
+	    </p>
+        </aside>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/build.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/version.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
