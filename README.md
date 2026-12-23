@@ -78,7 +78,7 @@ Feel free to submit issues or enhancement requests via GitHub Issues.
 - Run `npm run fetch-data` to sync game data from the Windblown Wiki via MediaWiki API
 - Lua modules are fetched, parsed, and converted to JSON for client-side consumption
 - Referenced icons and the wiki background are downloaded into `src/assets/wiki/` and served locally; existing files are reused on later fetches. Use `npm run fetch-data -- --force-assets` to refresh them
-- Wiki requests are spaced by four second by default; set `WIKI_REQUEST_INTERVAL_MS` to tune the interval. HTTP 429 responses are retried with bounded exponential backoff and honor `Retry-After`
+- Wiki requests are spaced by five second by default; set `WIKI_REQUEST_INTERVAL_MS` to tune the interval. HTTP 429 responses are retried with bounded exponential backoff and honor `Retry-After`
 
 ### Data Structure
 Wiki's Modules handle:

@@ -10,7 +10,7 @@ function envNumber(name, fallback) {
 
 const LOCAL_ASSET_DIR = path.join('src', 'assets', 'wiki');
 const FORCE_ASSETS = process.argv.includes('--force-assets');
-const REQUEST_INTERVAL_MS = envNumber('WIKI_REQUEST_INTERVAL_MS', 4000);
+const REQUEST_INTERVAL_MS = envNumber('WIKI_REQUEST_INTERVAL_MS', 5000);
 const MAX_REQUEST_RETRIES = Math.floor(envNumber('WIKI_MAX_REQUEST_RETRIES', 3));
 const RETRY_BASE_MS = envNumber('WIKI_RETRY_BASE_MS', 1000);
 let lastWikiRequestAt = 0;
