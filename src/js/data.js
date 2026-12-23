@@ -85,4 +85,19 @@ function filterItems(category, searchTerm) {
             card.style.display = 'none';
         }
     });
+
+    grid.querySelectorAll('.section-header').forEach(header => {
+        let hasVisibleCard = false;
+        let sibling = header.nextElementSibling;
+
+        while (sibling && !sibling.classList.contains('section-header')) {
+            if (sibling.classList.contains('item-card') && sibling.style.display !== 'none') {
+                hasVisibleCard = true;
+                break;
+            }
+            sibling = sibling.nextElementSibling;
+        }
+
+        header.style.display = hasVisibleCard ? '' : 'none';
+    });
 }
