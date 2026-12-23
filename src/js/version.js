@@ -1,3 +1,22 @@
+const DEFAULT_ADDED_IN_VERSION = 'Version 0.1';
+const IGNORED_VERSIONS = new Set(['Version 1.0']);
+
+function isVersionIgnored(versionStr) {
+    return IGNORED_VERSIONS.has(versionStr);
+}
+
+function normalizeVersionSelection(versionStr) {
+    if (!isVersionIgnored(versionStr)) return versionStr;
+    return availableVersionsList[availableVersionsList.length - 1] || DEFAULT_ADDED_IN_VERSION;
+}
+
+function getEffectiveSelectedVersion() {
+    if (isVersionIgnored(appState.selectedVersion)) {
+        return parseVersion(normalizeVersionSelection(appState.selectedVersion));
+    }
+    return typeof selectedVersionParsed !== 'undefined' ? selectedVersionParsed : null;
+}
+
 function setupVersionSelector() {
     const select = document.getElementById('version-select');
     if (!select) return;
@@ -13,6 +32,7 @@ function setupVersionSelector() {
     });
     
     if (appState.selectedVersion) {
+        appState.selectedVersion = normalizeVersionSelection(appState.selectedVersion);
         select.value = appState.selectedVersion;
         selectedVersionParsed = parseVersion(appState.selectedVersion);
     } else if (availableVersionsList.length > 0) {
@@ -28,12 +48,14 @@ function handleVersionChange(e) {
     const newVersion = e.target.value;
     if (newVersion === appState.selectedVersion) return;
     
+    closeAffixMenu();
     appState.selectedVersion = newVersion;
     selectedVersionParsed = parseVersion(newVersion);
     applyVersionConfig(newVersion);
-    saveToStorage();
     
     cleanUpUnavailableItems();
+    cleanUpUnavailableAffixes();
+    saveToStorage();
     
     renderAllTabs();
     updateDeckSummary();
@@ -75,6 +97,7 @@ function cleanUpUnavailableItems() {
                     appState.selected[cat].add(oldItem.key);
                     const card = document.querySelector(`#grid-${cat} [data-key="${oldItem.key}"]`);
                     if (card) card.classList.add('selected');
+                    clearAffixSelection(cat, oldItem.key);
                     currentBuild[cat][idx] = null;
                 }
             });
@@ -87,6 +110,7 @@ function cleanUpUnavailableItems() {
             appState.selected[category].add(currentBuild.backpack.key);
             const card = document.querySelector(`#grid-${category} [data-key="${currentBuild.backpack.key}"]`);
             if (card) card.classList.add('selected');
+            clearAffixSelection(category, currentBuild.backpack.key);
             currentBuild.backpack = null;
         }
     }
@@ -118,11 +142,14 @@ function compareVersions(v1, v2) {
 }
 
 function isItemAvailable(item, selectedVersionParsed) {
-    const addedIn = parseVersion(item.raw?.AddedIn);
+    if (!selectedVersionParsed) return true;
+
+    // Missing AddedIn means the item has existed since Version 0.1.
+    const addedIn = parseVersion(item.raw?.AddedIn) || parseVersion(DEFAULT_ADDED_IN_VERSION);
     const removedIn = parseVersion(item.raw?.RemovedIn);
     const addedBack = parseVersion(item.raw?.AddedBack);
 
-    if (addedIn && compareVersions(addedIn, selectedVersionParsed) > 0) {
+    if (compareVersions(addedIn, selectedVersionParsed) > 0) {
         return false;
     }
 
@@ -141,15 +168,17 @@ function isItemAvailable(item, selectedVersionParsed) {
 }
 
 function deriveAvailableVersions() {
-    const versions = new Set();
+    const versions = new Set([DEFAULT_ADDED_IN_VERSION]);
     Object.keys(categoryData).forEach(cat => {
         categoryData[cat].forEach(item => {
             if (item.raw?.AddedIn) versions.add(item.raw.AddedIn);
             if (item.raw?.RemovedIn) versions.add(item.raw.RemovedIn);
+            if (item.raw?.AddedBack) versions.add(item.raw.AddedBack);
         });
     });
 
     const parsed = Array.from(versions)
+        .filter(version => !isVersionIgnored(version))
         .map(v => parseVersion(v))
         .filter(p => p !== null)
         .sort(compareVersions);
@@ -159,8 +188,9 @@ function deriveAvailableVersions() {
 
 function getVisibleItems(category) {
     const items = categoryData[category] || [];
-    if (!appState.selectedVersion || !selectedVersionParsed) {
+    const version = getEffectiveSelectedVersion();
+    if (!appState.selectedVersion || !version) {
         return items;
     }
-    return items.filter(item => isItemAvailable(item, selectedVersionParsed));
+    return items.filter(item => isItemAvailable(item, version));
 }

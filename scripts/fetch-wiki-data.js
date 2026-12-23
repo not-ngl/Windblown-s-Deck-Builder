@@ -21,7 +21,8 @@ const STATIC_ASSETS = [
   { imageName: 'Magifishes_Icon.png', fileName: 'Magifishes_Icon.png' },
   { imageName: 'Gifts_Icon.png', fileName: 'Gifts_Icon.png' },
   { imageName: 'Hexes_Icon.png', fileName: 'Hexes_Icon.png' },
-  { imageName: 'Site-background-3.jpg', fileName: 'Site-background-3.jpg', query: '51ba32' }
+  { imageName: 'Site-background-3.jpg', fileName: 'Site-background-3.jpg', query: '51ba32' },
+  { imageName: 'Table-border-purple.png', fileName: 'Table-border-purple.png' }
 ];
 
 const LANGUAGES = [
@@ -33,7 +34,8 @@ const LANGUAGES = [
 			trinkets: 'Module:Trinkets/Data', 
 			magifishes: 'Module:Magifishes/Data', 
 			gifts: 'Module:Gifts/Data', 
-			hexes: 'Module:Hexes/Data' 
+			hexes: 'Module:Hexes/Data',
+			affixes: 'Module:Affixes/Data'
 		} 
 	}
 ];

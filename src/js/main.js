@@ -1,3 +1,45 @@
+let buildLayoutObserver = null;
+let buildLayoutCollapsePending = false;
+
+function updateBuildSectionLayout() {
+    const section = document.getElementById('current-build-section');
+    if (!section || (buildLayoutCollapsePending && section.classList.contains('build-collapsed'))) return;
+
+    const root = document.documentElement;
+    const collapsedHeight = parseFloat(
+        getComputedStyle(root).getPropertyValue('--build-collapsed-height')
+    ) || 44;
+    const visibleHeight = section.classList.contains('build-collapsed')
+        ? collapsedHeight
+        : section.offsetHeight;
+
+    root.style.setProperty('--build-visible-height', `${visibleHeight}px`);
+}
+
+function setupBuildSectionLayout() {
+    buildLayoutCollapsePending = false;
+    updateBuildSectionLayout();
+
+    const section = document.getElementById('current-build-section');
+    if (!section) return;
+
+    const finishTransition = event => {
+        if (event.target !== section) return;
+        buildLayoutCollapsePending = false;
+        updateBuildSectionLayout();
+    };
+    section.addEventListener('transitionend', finishTransition);
+    section.addEventListener('transitioncancel', finishTransition);
+    if (typeof ResizeObserver === 'undefined') return;
+
+    if (!buildLayoutObserver) {
+        buildLayoutObserver = new ResizeObserver(updateBuildSectionLayout);
+    }
+
+    buildLayoutObserver.disconnect();
+    buildLayoutObserver.observe(section);
+}
+
 function setupElements() {
     elements.tabs = document.querySelectorAll('.tab-btn');
     elements.panels = document.querySelectorAll('.category-panel');
@@ -41,6 +83,8 @@ function initBuildSection() {
             updateDeckSummary();
         }
     });
+
+    setupBuildSectionLayout();
 }
 
 function buildEquipmentRowHTML() {
@@ -199,6 +243,8 @@ function rebuildBuildSection(preserveExpansion = true) {
             if (arrow) arrow.textContent = '▼';
         }
     }
+
+    updateBuildSectionLayout();
 }
 
 function toggleEndlessMode(e) {
@@ -229,6 +275,8 @@ function toggleEndlessMode(e) {
     if (newSection && newSection.classList.contains('build-expanded')) {
         updateDeckSummary();
     }
+
+    updateBuildSectionLayout();
 }
 
 function toggleBuildSection() {
@@ -237,6 +285,7 @@ function toggleBuildSection() {
     const isCollapsed = section.classList.contains('build-collapsed');
     
     buildMode = isCollapsed;
+    buildLayoutCollapsePending = !isCollapsed;
     
     if (isCollapsed) {
         section.classList.remove('build-collapsed');
@@ -246,6 +295,11 @@ function toggleBuildSection() {
         section.classList.add('build-collapsed');
         section.classList.remove('build-expanded');
         arrow.textContent = '▲';
+    }
+
+    // Avoid overlapping the columns while the bar is collapsing.
+    if (isCollapsed) {
+        updateBuildSectionLayout();
     }
 }
 
@@ -277,6 +331,8 @@ async function init() {
     switchTab(appState.currentTab);
     renderBuildSlots();
     updateDeckSummary();
+    updateBuildSectionLayout();
+    window.addEventListener('resize', updateBuildSectionLayout);
 }
 
 document.addEventListener('DOMContentLoaded', init);

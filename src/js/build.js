@@ -54,6 +54,7 @@ function addItemToBuild(item) {
     if (!item) return;
     // Backpack items can also be equipped in a build slot.
     if (getUsedItemKeys(false).has(item.key)) return;
+    if (isAffixCategory(item.category)) clearAffixSelection(item.category, item.key);
 
     let added = false;
 
@@ -114,7 +115,8 @@ function addItemToBuild(item) {
     }
 }
 
-function removeFromBuildIfPresent(category, itemKey) {
+function removeFromBuildIfPresent(category, itemKey, deferRender = false) {
+    if (isAffixCategory(category)) clearAffixSelection(category, itemKey);
     let removed = false;
     let wasChrysalis = false;
 
@@ -146,8 +148,10 @@ function removeFromBuildIfPresent(category, itemKey) {
     }
 
     if (removed) {
-        renderBuildSlots();
-        updateDeckSummary();
+        if (!deferRender) {
+            renderBuildSlots();
+            updateDeckSummary();
+        }
 
         if (wasChrysalis) {
             chrysalisBonusActive = false;
@@ -157,6 +161,7 @@ function removeFromBuildIfPresent(category, itemKey) {
 }
 
 function removeFromBuildBySlot(type, index) {
+    clearAffixSelectionForSlot(type, index);
     if (type === 'weapon') {
         if (index >= 0 && index < currentBuild.weapons.length) {
             const item = currentBuild.weapons[index];
@@ -280,6 +285,9 @@ function getProvidedEffects() {
 
             if (item.deckOut) {
                 item.deckOut.forEach(effect => effects.add(effect));
+            }
+            if (isAffixCategory(cat)) {
+                getAffixProvidedEffects(cat, item).forEach(effect => effects.add(effect));
             }
         });
     });

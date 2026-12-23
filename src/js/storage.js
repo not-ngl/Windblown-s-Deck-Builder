@@ -26,9 +26,10 @@ function loadFromStorage() {
             endlessMode = state.endless;
             document.body.classList.toggle('endless-mode-active', endlessMode);
         }
-        appState.selectedVersion = state.selectedVersion;
-        selectedVersionParsed = parseVersion(state.selectedVersion);
+        appState.selectedVersion = normalizeVersionSelection(state.selectedVersion || appState.selectedVersion);
+        selectedVersionParsed = parseVersion(appState.selectedVersion);
         applyVersionConfig();
+        clearAffixSelections();
         
         const select = document.getElementById('version-select');
         if (select && appState.selectedVersion) select.value = appState.selectedVersion;
@@ -58,6 +59,7 @@ function exportDeck() {
     data.build.backpack = currentBuild.backpack ? currentBuild.backpack.key : null;
     data.build.hexes = currentBuild.hexes.map(i => i ? i.key : null);
     data.build.gifts = currentBuild.gifts.map(i => i ? i.key : null);
+    data.build.affixes = serializeAffixSelections();
     
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -82,15 +84,16 @@ function importDeck(e) {
                 }
             });
 
-            appState.selectedVersion = data.gameVersion;
-            selectedVersionParsed = parseVersion(data.gameVersion);
-            applyVersionConfig(data.gameVersion);
+            appState.selectedVersion = normalizeVersionSelection(data.gameVersion || appState.selectedVersion);
+            selectedVersionParsed = parseVersion(appState.selectedVersion);
+            applyVersionConfig(appState.selectedVersion);
             const select = document.getElementById('version-select');
-            if (select) select.value = data.gameVersion;
+            if (select) select.value = appState.selectedVersion;
             
             if (typeof data.endless === 'boolean') {
                 endlessMode = data.endless;
             }
+            clearAffixSelections();
             
             if (data.build) {
                 currentBuild.weapons = (data.build.weapons || []).map(key => 
@@ -110,10 +113,11 @@ function importDeck(e) {
                                        null;
                 currentBuild.hexes = (data.build.hexes || []).map(key => key ? categoryData.hexes.find(i => i.key === key) || null : null);
                 currentBuild.gifts = (data.build.gifts || []).map(key => key ? categoryData.gifts.find(i => i.key === key) || null : null);
-                
-                renderBuildSlots();
+                deserializeAffixSelections(data.build.affixes);
             }
             
+            cleanUpUnavailableAffixes();
+            renderBuildSlots();
             saveToStorage();
             renderAllTabs();
             updateDeckSummary();
@@ -128,6 +132,7 @@ function importDeck(e) {
 
 function resetAll() {
     if (!confirm('Reset deck?')) return;
+    closeAffixMenu();
     
     Object.keys(appState.selected).forEach(c => appState.selected[c] = new Set());
     
@@ -139,6 +144,7 @@ function resetAll() {
         gifts: Array(getGiftSlotCount()).fill(null),
         hexes: Array(getHexSlotCount()).fill(null)
     };
+    clearAffixSelections();
     
     endlessMode = false;
     const endlessCheckbox = document.getElementById('endless-checkbox');

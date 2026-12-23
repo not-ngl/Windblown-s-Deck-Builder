@@ -23,12 +23,14 @@ function renderTab(category) {
 
     const searchBox = document.createElement('div');
     searchBox.className = 'search-box';
-    searchBox.innerHTML = `<input type="text" placeholder="Search..." id="search-${category}">`;
+    searchBox.innerHTML = `
+        <input type="text" placeholder="Search..." id="search-${category}">
+        <button type="button" class="toggle-all-button" id="toggle-all-${category}" aria-pressed="false">Select all</button>
+    `;
     panel.appendChild(searchBox);
 
-    setTimeout(() => {
-        document.getElementById(`search-${category}`)?.addEventListener('input', (e) => filterItems(category, e.target.value));
-    }, 0);
+    searchBox.querySelector('input').addEventListener('input', (e) => filterItems(category, e.target.value));
+    searchBox.querySelector('.toggle-all-button').addEventListener('click', () => toggleAllItems(category));
 
     const grid = document.createElement('div');
     grid.className = 'item-grid';
@@ -64,6 +66,7 @@ function renderTab(category) {
     }
 
     panel.appendChild(grid);
+    updateToggleAllButtons();
 }
 
 function createCard(category, item) {
@@ -234,6 +237,7 @@ function updateDeckSummary() {
 
     // Re-check eligibility 
     checkAllDeckEligibility();
+    updateToggleAllButtons();
 }
 
 function renderDeckGrid(items) {
@@ -307,8 +311,6 @@ function renderDeckGrid(items) {
             if (!buildMode) return;
             longPressTimer = setTimeout(() => {
                 suppressClick = true;
-                if (getUsedItemKeys().has(item.key)) return;
-
                 if (currentBuild.backpack === null) {
                     currentBuild.backpack = item;
                     renderBuildSlots();
@@ -367,6 +369,7 @@ function renderBuildSlots() {
     renderSingleSlot('build-backpack', currentBuild.backpack, 'backpack');
     renderSlotGroup('build-hexes', currentBuild.hexes, 'hex');
     renderSlotGroup('build-gifts', currentBuild.gifts, 'gift');
+    updateAffixCountIndicators();
 }
 
 function renderSlotGroup(containerId, items, slotType) {
@@ -386,6 +389,9 @@ function renderSlotGroup(containerId, items, slotType) {
         slot.classList.remove('filled');
 
         const item = items[index];
+        if (slotType === 'weapon' || slotType === 'trinket') {
+            setupAffixBuildSlot(slot, slotType === 'weapon' ? 'weapons' : 'trinkets', item || null);
+        }
         if (item && item.imageUrl) {
             slot.classList.add('filled');
 
@@ -408,6 +414,7 @@ function renderSlotGroup(containerId, items, slotType) {
 
             slot.onclick = (e) => {
                 e.stopPropagation();
+                if (consumeAffixClick(slot)) return;
                 removeFromBuildBySlot(slotType, index);
             };
 
@@ -416,6 +423,7 @@ function renderSlotGroup(containerId, items, slotType) {
             removeBtn.textContent = '×';
             removeBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (consumeAffixClick(slot)) return;
                 removeFromBuildBySlot(slotType, index);
             });
 
@@ -494,6 +502,58 @@ function switchTab(tab) {
 
 function isSelected(category, itemKey) {
     return appState.selected[category]?.has(itemKey) || false;
+}
+
+function toggleAllItems(category) {
+    const selection = appState.selected[category];
+    if (!selection) return;
+
+    const items = getVisibleItems(category);
+    if (items.length === 0) return;
+
+    const shouldRemove = items.every(item => selection.has(item.key));
+
+    if (shouldRemove) {
+        const equippedKeys = getUsedItemKeys();
+        Array.from(selection).forEach(itemKey => {
+            selection.delete(itemKey);
+            if (equippedKeys.has(itemKey)) {
+                removeFromBuildIfPresent(category, itemKey, true);
+            }
+        });
+    } else {
+        items.forEach(item => selection.add(item.key));
+    }
+
+    saveToStorage();
+
+    document.querySelectorAll(`#grid-${category} .item-card`).forEach(card => {
+        card.classList.toggle('selected', selection.has(card.dataset.key));
+    });
+
+    if (shouldRemove) {
+        renderBuildSlots();
+    }
+    updateDeckSummary();
+}
+
+function updateToggleAllButtons() {
+    Object.keys(CONFIG.categories).forEach(category => {
+        const button = document.getElementById(`toggle-all-${category}`);
+        if (!button) return;
+
+        const items = getVisibleItems(category);
+        const selection = appState.selected[category];
+        const allSelected = items.length > 0 && items.every(item => selection?.has(item.key));
+        const label = CONFIG.categories[category].label;
+
+        button.disabled = items.length === 0;
+        button.setAttribute('aria-pressed', String(allSelected));
+        button.textContent = items.length === 0 ? 'No items' : allSelected ? 'Remove all' : 'Select all';
+        button.title = items.length === 0
+            ? `No ${label} available for the selected version`
+            : `${allSelected ? 'Remove' : 'Select'} all version-available ${label.toLowerCase()}`;
+    });
 }
 
 function toggleItem(category, itemKey) {
