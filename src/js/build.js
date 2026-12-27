@@ -7,11 +7,46 @@ function getGiftSlotCount() {
 }
 
 function getHexSlotCount() {
+    if (!areDedicatedHexSlotsAvailable()) return 0;
     return isEndlessModeActive() ? 5 : 1;
 }
 
 function hasChrysalis() {
-    return currentBuild.hexes.some(hex => hex && hex.name === CONFIG.CHRYSALIS_HEX_NAME);
+    return currentBuild.hexes.some(hex => hex && hex.name === CONFIG.CHRYSALIS_HEX_NAME)
+        || currentBuild.gifts.some(gift => gift && gift.name === CONFIG.CHRYSALIS_HEX_NAME);
+}
+
+const placeIntoEmptySlots = (target, itemsToPlace) => {
+    const next = [...target];
+    itemsToPlace.forEach(hex => {
+        const emptyIdx = next.indexOf(null);
+        if (emptyIdx >= 0) next[emptyIdx] = hex;
+        else next.push(hex);
+    });
+    return next;
+};
+
+function normalizeHexPlacement() {
+    const dedicatedSlots = areDedicatedHexSlotsAvailable();
+    const hexesInGifts = currentBuild.gifts.some(item => item?.category === 'hexes');
+    const hexesInDedicatedSlots = currentBuild.hexes.some(item => item);
+
+    if (dedicatedSlots && !hexesInGifts) return;
+    if (!dedicatedSlots && !hexesInDedicatedSlots) return;
+
+    if (dedicatedSlots) {
+        const hexItems = [];
+        currentBuild.gifts = currentBuild.gifts.map(item => {
+            if (item?.category !== 'hexes') return item;
+            hexItems.push(item);
+            return null;
+        });
+        currentBuild.hexes = placeIntoEmptySlots(currentBuild.hexes, hexItems);
+    } else {
+        const hexItems = currentBuild.hexes.filter(item => item);
+        currentBuild.gifts = placeIntoEmptySlots(currentBuild.gifts, hexItems);
+        currentBuild.hexes = [];
+    }
 }
 
 function generateFreshFileDeck() {
@@ -54,7 +89,9 @@ function addItemToBuild(item) {
     if (getUsedItemKeys(false).has(item.key)) return;
     if (isAffixCategory(item.category)) clearAffixSelection(item.category, item.key);
 
-    const slots = currentBuild[item.category];
+    const slots = item.category === 'hexes' && !areDedicatedHexSlotsAvailable()
+        ? currentBuild.gifts
+        : currentBuild[item.category];
     let added = false;
 
     if (Array.isArray(slots)) {
@@ -89,6 +126,17 @@ function removeFromBuildIfPresent(category, itemKey, deferRender = false) {
         if (index >= 0) {
             wasChrysalis = category === 'hexes' && slots[index]?.name === CONFIG.CHRYSALIS_HEX_NAME;
             slots[index] = null;
+            removed = true;
+        }
+    }
+
+    if (category === 'hexes' && Array.isArray(currentBuild.gifts)) {
+        const index = currentBuild.gifts.findIndex(item =>
+            item && item.category === 'hexes' && item.key === itemKey
+        );
+        if (index >= 0) {
+            wasChrysalis = wasChrysalis || currentBuild.gifts[index]?.name === CONFIG.CHRYSALIS_HEX_NAME;
+            currentBuild.gifts[index] = null;
             removed = true;
         }
     }
@@ -137,8 +185,8 @@ function removeFromBuildBySlot(type, index) {
         const card = document.querySelector(`#grid-${item.category} [data-key="${item.key}"]`);
         if (card) card.classList.add('selected');
 
-        wasChrysalis = (type === 'hex' || type === 'backpack')
-            && item.name === CONFIG.CHRYSALIS_HEX_NAME;
+        wasChrysalis = item.name === CONFIG.CHRYSALIS_HEX_NAME
+            && (type === 'hex' || type === 'backpack' || item.category === 'hexes');
 
         if (type === 'backpack') {
             currentBuild.backpack = null;

@@ -155,7 +155,12 @@ function importDeck(e) {
                                        categoryData.hexes.find(i => i.key === data.build.backpack) ||
                                        null;
                 currentBuild.hexes = (data.build.hexes || []).map(key => key ? categoryData.hexes.find(i => i.key === key) || null : null);
-                currentBuild.gifts = (data.build.gifts || []).map(key => key ? categoryData.gifts.find(i => i.key === key) || null : null);
+                currentBuild.gifts = (data.build.gifts || []).map(key => {
+                    if (!key) return null;
+                    return categoryData.gifts.find(i => i.key === key)
+                        || categoryData.hexes.find(i => i.key === key)
+                        || null;
+                });
                 deserializeAffixSelections(data.build.affixes);
             }
 

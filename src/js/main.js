@@ -53,12 +53,16 @@ function setupElements() {
 }
 
 function initBuildSection() {
+    normalizeHexPlacement();
     const endlessActive = isEndlessModeActive();
+    const noDedicatedHexSlots = getHexSlotCount() === 0;
     document.body.classList.toggle('endless-mode-active', endlessActive);
 
     const buildSection = document.createElement('div');
     buildSection.id = 'current-build-section';
-    buildSection.className = 'build-collapsed' + (endlessActive ? ' build-endless' : '');
+    buildSection.className = 'build-collapsed'
+        + (endlessActive ? ' build-endless' : '')
+        + (noDedicatedHexSlots ? ' build-no-hexes' : '');
 
     buildSection.innerHTML = buildBuildSectionHTML();
 
@@ -131,12 +135,22 @@ function buildSlotsHTML(slotType, count, extraClass = '') {
     return html;
 }
 
+function buildHexGroupHTML(hexCount) {
+    if (hexCount === 0) return '';
+
+    return `
+        <div class="build-category-group" id="group-hexes">
+            <div class="build-category" id="build-hexes">
+                ${buildSlotsHTML('hex', hexCount)}
+            </div>
+        </div>`;
+}
+
 function buildBuildSectionNormalHTML() {
     const hexCount = getHexSlotCount();
     const giftCount = getGiftSlotCount();
     const giftRows = Math.ceil(giftCount / 6);
 
-    const hexSlotsHTML = buildSlotsHTML('hex', hexCount);
     const giftSlotsHTML = buildSlotsHTML('gift', giftCount, 'gift-slot');
 
     return `
@@ -144,11 +158,7 @@ function buildBuildSectionNormalHTML() {
             <div class="build-slots-container">
                 ${buildEquipmentRowHTML()}
 
-                <div class="build-category-group" id="group-hexes">
-                    <div class="build-category" id="build-hexes">
-                        ${hexSlotsHTML}
-                    </div>
-                </div>
+                ${buildHexGroupHTML(hexCount)}
 
                 <div class="build-category-group" id="group-gifts">
                     <div class="build-category" id="build-gifts" data-rows="${giftRows}">
@@ -165,7 +175,6 @@ function buildBuildSectionEndlessHTML() {
     const giftCount = getGiftSlotCount();
     const giftRows = Math.ceil(giftCount / 6);
 
-    const hexSlotsHTML = buildSlotsHTML('hex', hexCount);
     const giftSlotsHTML = buildSlotsHTML('gift', giftCount, 'gift-slot');
 
     return `
@@ -175,11 +184,7 @@ function buildBuildSectionEndlessHTML() {
 
                 <div class="build-box-left">
                     <div class="build-row">
-                        <div class="build-category-group" id="group-hexes">
-                            <div class="build-category" id="build-hexes">
-                                ${hexSlotsHTML}
-                            </div>
-                        </div>
+                        ${buildHexGroupHTML(hexCount)}
                     </div>
                 </div>
 

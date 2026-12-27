@@ -344,6 +344,7 @@ function renderDeckGrid(items) {
 }
 
 function renderBuildSlots() {
+    normalizeHexPlacement();
     const hexCount = getHexSlotCount();
     const giftCount = getGiftSlotCount();
     const backpackAvailable = isBackpackAvailable();

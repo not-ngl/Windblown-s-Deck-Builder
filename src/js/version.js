@@ -2,6 +2,7 @@ const DEFAULT_ADDED_IN_VERSION = 'Version 0.1';
 const IGNORED_VERSIONS = new Set(['Version 1.0']);
 const BACKPACK_MIN_VERSION = { major: 0, minor: 7 };
 const ENDLESS_MIN_VERSION = { major: 0, minor: 3 };
+const DEDICATED_HEX_SLOTS_MIN_VERSION = { major: 0, minor: 6 };
 const CHRYSALIS_BONUS_MIN_VERSION = { major: 0, minor: 6 };
 const CHRYSALIS_TWO_SLOT_MAX_VERSION = { major: 0, minor: 8 };
 
@@ -33,6 +34,11 @@ function isEndlessModeAvailable() {
 
 function isEndlessModeActive() {
     return endlessMode && isEndlessModeAvailable();
+}
+
+function areDedicatedHexSlotsAvailable() {
+    const version = getEffectiveSelectedVersion();
+    return !version || compareVersions(version, DEDICATED_HEX_SLOTS_MIN_VERSION) >= 0;
 }
 
 function getChrysalisBonusAmount() {
@@ -122,8 +128,10 @@ function cleanUpUnavailableItems() {
         if (!Array.isArray(items)) return;
 
         items.forEach((item, index) => {
-            if (item && !visibleKeys[category].has(item.key)) {
-                clearAffixSelection(category, item.key);
+            if (!item) return;
+            const itemCategory = item.category || category;
+            if (!visibleKeys[itemCategory]?.has(item.key)) {
+                clearAffixSelection(itemCategory, item.key);
                 items[index] = null;
             }
         });

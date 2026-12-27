@@ -685,6 +685,10 @@ main {
     gap: 0.2rem;
 }
 
+#current-build-section.build-endless.build-no-hexes .build-box-left {
+    display: none;
+}
+
 /* === BUILD SLOTS === */
 .build-category-group {
     display: flex;
@@ -1236,6 +1240,13 @@ main {
 
     #current-build-section.build-endless #group-gifts {
         grid-area: gifts;
+    }
+
+    #current-build-section.build-endless.build-no-hexes .build-slots-container {
+        grid-template-areas:
+            "equipment gifts"
+            ". gifts";
+        grid-template-rows: 52px auto;
     }
 }
 
