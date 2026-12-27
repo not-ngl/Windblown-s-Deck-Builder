@@ -4,7 +4,7 @@ function getStoredTheme() {
         if (!stored) return 'dark';
         const state = JSON.parse(stored);
         return state.theme === 'light' ? 'light' : 'dark';
-    } catch (err) {
+    } catch {
         return 'dark';
     }
 }
@@ -43,23 +43,25 @@ function applyTheme(theme) {
 }
 
 function saveToStorage() {
-    const state = {
-        selected: {},
-        currentTab: appState.currentTab,
-        endless: isEndlessModeActive(),
-        selectedVersion: appState.selectedVersion,
-        theme: appState.theme
-    };
-    Object.keys(appState.selected).forEach(c => {
-        state.selected[c] = Array.from(appState.selected[c]);
-    });
-    localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+    try {
+        const state = {
+            selected: {},
+            currentTab: appState.currentTab,
+            endless: isEndlessModeActive(),
+            selectedVersion: appState.selectedVersion,
+            theme: appState.theme
+        };
+        Object.keys(appState.selected).forEach(c => {
+            state.selected[c] = Array.from(appState.selected[c]);
+        });
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+    } catch {}
 }
 
 function loadFromStorage() {
-    const stored = localStorage.getItem(CONFIG.storageKey);
-    if (!stored) return;
     try {
+        const stored = localStorage.getItem(CONFIG.storageKey);
+        if (!stored) return;
         const state = JSON.parse(stored);
         Object.keys(state.selected || {}).forEach(c => {
             if (Array.isArray(state.selected[c])) {
@@ -67,10 +69,11 @@ function loadFromStorage() {
             }
         });
         if (state.currentTab) appState.currentTab = state.currentTab;
-        appState.selectedVersion = normalizeVersionSelection(state.selectedVersion || appState.selectedVersion);
+        const versionToRestore = isEmbedMode ? null : state.selectedVersion;
+        appState.selectedVersion = normalizeVersionSelection(versionToRestore || appState.selectedVersion);
         selectedVersionParsed = parseVersion(appState.selectedVersion);
         applyVersionConfig();
-        if (state.theme === 'light' || state.theme === 'dark') {
+        if (!isEmbedMode && (state.theme === 'light' || state.theme === 'dark')) {
             applyTheme(state.theme);
         }
         if (typeof state.endless === 'boolean') {
@@ -84,7 +87,7 @@ function loadFromStorage() {
         renderAllTabs();
         updateDeckSummary();
         if (elements.tabs) switchTab(appState.currentTab);
-    } catch (err) {}
+    } catch {}
 }
 
 function exportDeck() {

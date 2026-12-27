@@ -1,3 +1,5 @@
+const isEmbedMode = new URLSearchParams(window.location.search).get('embed') === '1';
+
 let buildLayoutObserver = null;
 let buildLayoutCollapsePending = false;
 
@@ -337,6 +339,18 @@ function setupEventListeners() {
 }
 
 async function init() {
+    if (isEmbedMode) {
+        document.documentElement.classList.add('embed-mode');
+        document.body.classList.add('embed-mode');
+    }
+
+    window.addEventListener('message', event => {
+        if (event.data?.type === 'wdb-theme'
+            && (event.data.theme === 'light' || event.data.theme === 'dark')) {
+            applyTheme(event.data.theme);
+        }
+    });
+
     Object.keys(CONFIG.categories).forEach(cat => {
         appState.selected[cat] = new Set();
     });
@@ -344,7 +358,7 @@ async function init() {
     
     setupElements();
     elements.themeToggle?.addEventListener('click', toggleTheme);
-    applyTheme(getStoredTheme());
+    applyTheme(isEmbedMode ? 'dark' : getStoredTheme());
     if (!(await loadData())) return;
     setupVersionSelector();
     setupEventListeners();

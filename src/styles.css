@@ -127,6 +127,18 @@ main {
     transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
+.embed-mode {
+    --layout-main-margin: 0px;
+}
+
+body.embed-mode {
+    background: transparent;
+}
+
+.embed-mode .fixed-header {
+    display: none;
+}
+
 .logo-container {
     display: flex;
     align-items: center;
@@ -1110,6 +1122,10 @@ main {
     color: var(--theme-content-link);
 }
 
+.embed-mode .sidebar-copyright {
+    display: none;
+}
+
 /* === MEDIA QUERIES === */
 
 /* Tablet view */
@@ -1133,6 +1149,10 @@ main {
         --build-collapsed-height: 38px;
         --layout-main-padding: 0.5rem;
         --layout-main-margin: 41px;
+    }
+
+    .embed-mode {
+        --layout-main-margin: 0px;
     }
 
     main {
