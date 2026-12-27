@@ -16,11 +16,15 @@
     --theme-accent-hover: #f544e6;
     --theme-accent-label: #fff;
     --fresh-file-border: #fd801c;
+    --theme-error-text: #ff8080;
+    --theme-success-text: #80c080;
     
     /* RGB for rgba() usage */
     --theme-content-bg-rgb: 11, 11, 40;
     --theme-content-link-rgb: 242, 0, 157;
     --fresh-file-bg-rgb: 253, 128, 28;
+    --theme-error-bg-rgb: 204, 0, 0;
+    --theme-success-bg-rgb: 42, 122, 42;
     
     /* Backgrounds */
     --wiki-body-background-image: url('./assets/wiki/Site-background-3.jpg');
@@ -214,7 +218,13 @@ main {
     width: 100%;
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--theme-content-border);
+    background: var(--theme-content-background-secondary);
+    color: var(--theme-content-text);
     font-size: 0.9rem;
+}
+
+.search-box input::placeholder {
+    color: var(--theme-content-text-muted);
 }
 
 .search-box input:focus {
@@ -468,18 +478,22 @@ main {
     font-weight: 600;
     padding: 0.5rem;
     background: var(--theme-content-background-secondary);
+    color: var(--theme-content-text);
+    border: 1px solid var(--theme-content-border);
     text-align: center;
     margin-bottom: 0.75rem;
 }
 
 .global-total.error {
-    background: #ffe0e0;
-    color: #c00;
+    background: rgba(var(--theme-error-bg-rgb), 0.15);
+    color: var(--theme-error-text);
+    border-color: var(--theme-error-text);
 }
 
 .global-total.valid {
-    background: #e0f0e0;
-    color: #2a7a2a;
+    background: rgba(var(--theme-success-bg-rgb), 0.15);
+    color: var(--theme-success-text);
+    border-color: var(--theme-success-text);
 }
 
 .actions {
@@ -493,14 +507,23 @@ main {
 .actions button {
     padding: 0.5rem;
     border: 1px solid var(--theme-content-border);
-    background: var(--theme-content-background);
+    background: var(--theme-content-background-secondary);
+    color: var(--theme-content-text);
     cursor: pointer;
+    font: inherit;
     font-size: 0.8rem;
-    transition: background 0.15s;
+    transition: all 0.15s;
 }
 
 .actions button:hover {
-    background: var(--theme-content-background-secondary);
+    border-color: var(--theme-accent);
+    background: var(--theme-content-background);
+    color: var(--theme-content-heading);
+}
+
+.actions button:focus-visible {
+    outline: 1px solid var(--theme-accent);
+    outline-offset: 1px;
 }
 
 .actions button:first-child {
@@ -866,9 +889,13 @@ main {
 
 /* === CHRYSALIS BONUS === */
 
-.chrysalis-bonus:hover:not(.disabled),
-.chrysalis-bonus:has(input:disabled) {
+.chrysalis-bonus:hover:not(:has(input:disabled)) {
     background: var(--theme-content-border);
+}
+
+.chrysalis-bonus:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .chrysalis-bonus.disabled {
@@ -926,27 +953,30 @@ main {
 /* === BUTTONS === */
 #btn-import {
     border-color: var(--theme-accent);
-    color: var(--theme-accent-label);
-    background: var(--theme-accent);
+    color: var(--theme-accent);
+    background: rgba(var(--theme-content-bg-rgb), 0.05);
 }
 
 #btn-import:hover {
-    background: var(--theme-accent-hover);
+    border-color: var(--theme-accent-hover);
+    background: var(--theme-content-background);
+    color: var(--theme-content-heading);
 }
 
 #btn-reset {
-    border-color: #c00;
-    color: var(--theme-accent-label);
-    background: #c00;
+    border-color: var(--theme-error-text);
+    color: var(--theme-error-text);
+    background: rgba(var(--theme-error-bg-rgb), 0.15);
 }
 
 #btn-reset:hover {
-    background: #a00;
+    background: rgba(var(--theme-error-bg-rgb), 0.25);
 }
 
 #btn-fresh-file {
     border-color: var(--fresh-file-border);
-    color: #fd801c;
+    color: var(--fresh-file-border);
+    background: rgba(var(--fresh-file-bg-rgb), 0.08);
 }
 
 #btn-fresh-file:hover {
@@ -980,7 +1010,7 @@ main {
     
     #deck-summary {
         position: static;
-        order: -1;
+        order: 1;
     }
 }
 
