@@ -1047,11 +1047,23 @@ main {
     transition: color 0.15s;
 }
 
+.chrysalis-bonus.is-uncapped .bonus-label {
+    color: var(--theme-accent-hover);
+    font-weight: 700;
+}
+
 /* Gift grid rows based on data-rows attribute */
 #current-build-section.build-endless #build-gifts[data-rows="4"] {
     display: grid;
     grid-template-columns: repeat(8, auto);
     grid-template-rows: repeat(3, auto);
+    gap: 0.2rem;
+}
+
+#current-build-section.build-endless #build-gifts:not([data-rows="3"]) {
+    display: grid;
+    grid-template-columns: repeat(8, auto);
+    grid-template-rows: none;
     gap: 0.2rem;
 }
 
@@ -1372,6 +1384,14 @@ main {
             "equipment gifts"
             ". gifts";
         grid-template-rows: 52px auto;
+    }
+
+    #current-build-section #build-gifts[data-uncapped="true"],
+    #current-build-section.build-endless #build-gifts[data-uncapped="true"] {
+        display: grid;
+        grid-template-columns: repeat(15, auto);
+        grid-template-rows: auto;
+        gap: 0.2rem;
     }
 }
 

@@ -73,6 +73,7 @@ function initBuildSection() {
     document.getElementById('endless-checkbox')?.addEventListener('change', toggleEndlessMode);
 
     document.getElementById('chrysalis-bonus-checkbox')?.addEventListener('change', (e) => {
+        chrysalisBonusExtra = false;
         chrysalisBonusActive = e.target.checked && isChrysalisBonusAvailable() && hasChrysalis();
         
         saveToStorage();
@@ -83,6 +84,28 @@ function initBuildSection() {
             updateDeckSummary();
         }
     });
+
+    const chrysalisBonus = buildSection.querySelector('.chrysalis-bonus');
+    if (chrysalisBonus) {
+        const longPress = attachLongPress(chrysalisBonus, {
+            delay: 650,
+            moveThreshold: 10,
+            canLongPress: () => isUncappedChrysalisAvailable(),
+            onLongPress: () => {
+                chrysalisBonusExtra = !chrysalisBonusExtra;
+                chrysalisBonusActive = chrysalisBonusExtra;
+                saveToStorage();
+                rebuildBuildSection(true);
+                updateDeckSummary();
+            }
+        });
+        chrysalisBonus.addEventListener('click', e => {
+            if (longPress.consumeClick()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+    }
 
     setupBuildSectionLayout();
 }
@@ -147,7 +170,7 @@ function buildHexGroupHTML(hexCount) {
         </div>`;
 }
 
-function buildBuildSectionNormalHTML() {
+function buildBuildSectionNormalHTML(uncappedActive = false) {
     const hexCount = getHexSlotCount();
     const giftCount = getGiftSlotCount();
     const giftRows = Math.ceil(giftCount / 6);
@@ -162,7 +185,7 @@ function buildBuildSectionNormalHTML() {
                 ${buildHexGroupHTML(hexCount)}
 
                 <div class="build-category-group" id="group-gifts">
-                    <div class="build-category" id="build-gifts" data-rows="${giftRows}">
+                    <div class="build-category" id="build-gifts" data-rows="${giftRows}" ${uncappedActive ? 'data-uncapped="true"' : ''}>
                         ${giftSlotsHTML}
                     </div>
                 </div>
@@ -171,7 +194,7 @@ function buildBuildSectionNormalHTML() {
     `;
 }
 
-function buildBuildSectionEndlessHTML() {
+function buildBuildSectionEndlessHTML(uncappedActive = false) {
     const hexCount = getHexSlotCount();
     const giftCount = getGiftSlotCount();
     const giftRows = Math.ceil(giftCount / 6);
@@ -191,7 +214,7 @@ function buildBuildSectionEndlessHTML() {
 
                 <div class="build-box-right">
                     <div class="build-category-group" id="group-gifts">
-                        <div class="build-category" id="build-gifts" data-rows="${giftRows}">
+                        <div class="build-category" id="build-gifts" data-rows="${giftRows}" ${uncappedActive ? 'data-uncapped="true"' : ''}>
                             ${giftSlotsHTML}
                         </div>
                     </div>
@@ -215,13 +238,17 @@ function buildBuildSectionHTML() {
     const bonusAvailable = bonusSupported && hasChrysalis();
     const bonusChecked = chrysalisBonusActive && bonusAvailable;
     const bonusDisabled = !bonusAvailable;
+    const uncappedActive = bonusChecked && chrysalisBonusExtra && isUncappedChrysalisAvailable();
+    const displayedBonus = uncappedActive ? (isEndlessModeActive() ? 87 : 99) : bonusAmount;
+    const bonusText = uncappedActive ? `Gain ${displayedBonus} Gifts?!` : `Gain ${displayedBonus} Gifts?`;
+
     const bonusTitle = bonusAvailable
         ? `Enable +${bonusAmount} gift slots from Random Chrysalis Hex`
         : 'Add Random Chrysalis Hex to enable';
     const chrysalisBonusHTML = bonusSupported ? `
-            <label class="chrysalis-bonus" title="${bonusTitle}">
+            <label class="chrysalis-bonus${uncappedActive ? ' is-uncapped' : ''}" title="${bonusTitle}">
                 <input type="checkbox" id="chrysalis-bonus-checkbox" ${bonusChecked ? 'checked' : ''} ${bonusDisabled ? 'disabled' : ''}>
-                <span class="bonus-label">Gain ${bonusAmount} Gifts?</span>
+                <span class="bonus-label">${bonusText}</span>
             </label>` : '';
 
     return `
@@ -232,7 +259,7 @@ function buildBuildSectionHTML() {
             ${endlessToggleHTML}
             ${chrysalisBonusHTML}
         </div>
-        ${endlessActive ? buildBuildSectionEndlessHTML() : buildBuildSectionNormalHTML()}
+        ${endlessActive ? buildBuildSectionEndlessHTML(uncappedActive) : buildBuildSectionNormalHTML(uncappedActive)}
     `;
 }
 

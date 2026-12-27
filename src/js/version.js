@@ -55,6 +55,11 @@ function isChrysalisBonusAvailable() {
     return getChrysalisBonusAmount() > 0;
 }
 
+function isUncappedChrysalisAvailable() {
+    const version = getEffectiveSelectedVersion();
+    return !!version && version.major === 0 && version.minor === 9 && hasChrysalis();
+}
+
 function updateVersionSelectorUI() {
     const label = document.getElementById('version-label');
     if (label && appState.selectedVersion) {
@@ -201,6 +206,10 @@ function cleanUpUnavailableItems() {
 
     if (chrysalisBonusActive && (!isChrysalisBonusAvailable() || !hasChrysalis())) {
         chrysalisBonusActive = false;
+        chrysalisBonusExtra = false;
+    }
+    if (chrysalisBonusExtra && !isUncappedChrysalisAvailable()) {
+        chrysalisBonusExtra = false;
     }
 }
 

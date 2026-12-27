@@ -1,9 +1,8 @@
 function getGiftSlotCount() {
     const baseSlots = isEndlessModeActive() ? 18 : 6;
-    const bonusSlots = chrysalisBonusActive && hasChrysalis()
-        ? getChrysalisBonusAmount()
-        : 0;
-    return baseSlots + bonusSlots;
+    if (!chrysalisBonusActive || !hasChrysalis()) return baseSlots;
+    if (chrysalisBonusExtra && isUncappedChrysalisAvailable()) return 105;
+    return baseSlots + getChrysalisBonusAmount();
 }
 
 function getHexSlotCount() {
@@ -54,6 +53,7 @@ function generateFreshFileDeck() {
     Object.keys(appState.selected).forEach(c => appState.selected[c] = new Set());
 
     chrysalisBonusActive = false;
+    chrysalisBonusExtra = false;
     currentBuild = createEmptyBuild(getGiftSlotCount(), getHexSlotCount());
     clearAffixSelections();
 
@@ -161,6 +161,7 @@ function removeFromBuildIfPresent(category, itemKey, deferRender = false) {
 
         if (wasChrysalis) {
             chrysalisBonusActive = false;
+            chrysalisBonusExtra = false;
             rebuildBuildSection(true);
         }
     }
@@ -203,6 +204,7 @@ function removeFromBuildBySlot(type, index) {
 
     if (wasChrysalis) {
         chrysalisBonusActive = false;
+        chrysalisBonusExtra = false;
         rebuildBuildSection(true);
     } else {
         renderBuildSlots();

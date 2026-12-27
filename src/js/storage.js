@@ -177,6 +177,7 @@ function importDeck(e) {
                 endlessMode = data.endless && isEndlessModeAvailable();
             }
             chrysalisBonusActive = false;
+            chrysalisBonusExtra = false;
             clearAffixSelections();
 
             if (data.build) {
@@ -217,6 +218,9 @@ function importDeck(e) {
                 chrysalisBonusActive = isChrysalisBonusAvailable()
                     && hasChrysalis()
                     && currentBuild.gifts.length > baseGifts;
+                chrysalisBonusExtra = chrysalisBonusActive
+                    && isUncappedChrysalisAvailable()
+                    && (currentBuild.gifts.length - baseGifts) > getChrysalisBonusAmount();
             }
 
             rebuildBuildSection();
@@ -239,6 +243,7 @@ function resetAll() {
 
     endlessMode = false;
     chrysalisBonusActive = false;
+    chrysalisBonusExtra = false;
     currentBuild = createEmptyBuild(getGiftSlotCount(), getHexSlotCount());
     clearAffixSelections();
 

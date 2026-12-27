@@ -21,6 +21,7 @@ let currentBuild = createEmptyBuild();
 let buildMode = false;
 let endlessMode = false;
 let chrysalisBonusActive = false;
+let chrysalisBonusExtra = false;
 
 const elements = {};
 let categoryData = {};
