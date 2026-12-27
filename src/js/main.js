@@ -348,6 +348,14 @@ async function init() {
         if (event.data?.type === 'wdb-theme'
             && (event.data.theme === 'light' || event.data.theme === 'dark')) {
             applyTheme(event.data.theme);
+
+            if (isEmbedMode && event.data.vars && typeof event.data.vars === 'object') {
+                Object.entries(event.data.vars).forEach(([prop, value]) => {
+                    if (prop.startsWith('--') && typeof value === 'string' && value) {
+                        document.documentElement.style.setProperty(prop, value);
+                    }
+                });
+            }
         }
     });
 
