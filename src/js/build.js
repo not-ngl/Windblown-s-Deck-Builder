@@ -50,7 +50,12 @@ function normalizeHexPlacement() {
 }
 
 function generateFreshFileDeck() {
+    closeAffixMenu();
     Object.keys(appState.selected).forEach(c => appState.selected[c] = new Set());
+
+    chrysalisBonusActive = false;
+    currentBuild = createEmptyBuild(getGiftSlotCount(), getHexSlotCount());
+    clearAffixSelections();
 
     ['weapons', 'trinkets', 'magifishes', 'gifts'].forEach(cat => {
         const visibleItems = getVisibleItems(cat);
@@ -64,6 +69,7 @@ function generateFreshFileDeck() {
     });
 
     renderAllTabs();
+    rebuildBuildSection();
     updateDeckSummary();
     saveToStorage();
 }
