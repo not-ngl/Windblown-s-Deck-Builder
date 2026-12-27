@@ -561,6 +561,10 @@ body.embed-mode {
     border-radius: 10px;
 }
 
+.embed-mode #deck-summary {
+    background-color: none;
+}
+
 /* Wiki content-panel treatment from MediaWiki:Common.css */
 .categories-container {
     color: var(--theme-content-text);
@@ -571,6 +575,10 @@ body.embed-mode {
     border-image-repeat: repeat;
     border-image-width: 9px;
     border-radius: 10px;
+}
+
+.embed-mode .categories-container {
+    background-color: none;
 }
 
 #deck-summary h2 {
