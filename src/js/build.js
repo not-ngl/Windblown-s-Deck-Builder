@@ -1,6 +1,8 @@
 function getGiftSlotCount() {
     const baseSlots = endlessMode ? 18 : 6;
-    const bonusSlots = chrysalisBonusActive && hasChrysalis() ? 6 : 0;
+    const bonusSlots = chrysalisBonusActive && hasChrysalis()
+        ? getChrysalisBonusAmount()
+        : 0;
     return baseSlots + bonusSlots;
 }
 

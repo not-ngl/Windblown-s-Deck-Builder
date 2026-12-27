@@ -67,7 +67,7 @@ function initBuildSection() {
     document.getElementById('endless-checkbox').addEventListener('change', toggleEndlessMode);
 
     document.getElementById('chrysalis-bonus-checkbox')?.addEventListener('change', (e) => {
-        chrysalisBonusActive = e.target.checked;
+        chrysalisBonusActive = e.target.checked && isChrysalisBonusAvailable() && hasChrysalis();
         
         saveToStorage();
         rebuildBuildSection(true);
@@ -195,9 +195,19 @@ function buildBuildSectionEndlessHTML() {
 }
 
 function buildBuildSectionHTML() {
-    const bonusAvailable = hasChrysalis();
+    const bonusAmount = getChrysalisBonusAmount();
+    const bonusSupported = bonusAmount > 0;
+    const bonusAvailable = bonusSupported && hasChrysalis();
     const bonusChecked = chrysalisBonusActive && bonusAvailable;
     const bonusDisabled = !bonusAvailable;
+    const bonusTitle = bonusAvailable
+        ? `Enable +${bonusAmount} gift slots from Random Chrysalis Hex`
+        : 'Add Random Chrysalis Hex to enable';
+    const chrysalisBonusHTML = bonusSupported ? `
+            <label class="chrysalis-bonus" title="${bonusTitle}">
+                <input type="checkbox" id="chrysalis-bonus-checkbox" ${bonusChecked ? 'checked' : ''} ${bonusDisabled ? 'disabled' : ''}>
+                <span class="bonus-label">Gain ${bonusAmount} Gifts?</span>
+            </label>` : '';
 
     return `
         <div class="build-header">
@@ -208,10 +218,7 @@ function buildBuildSectionHTML() {
                 <input type="checkbox" id="endless-checkbox" ${endlessMode ? 'checked' : ''}>
                 <span class="endless-label">Endless</span>
             </label>
-            <label class="chrysalis-bonus" title="${bonusAvailable ? 'Enable +6 gift slots from Random Chrysalis Hex' : 'Add Random Chrysalis Hex to enable'}">
-                <input type="checkbox" id="chrysalis-bonus-checkbox" ${bonusChecked ? 'checked' : ''} ${bonusDisabled ? 'disabled' : ''}>
-                <span class="bonus-label">Gain 6 Gifts?</span>
-            </label>
+            ${chrysalisBonusHTML}
         </div>
         ${endlessMode ? buildBuildSectionEndlessHTML() : buildBuildSectionNormalHTML()}
     `;

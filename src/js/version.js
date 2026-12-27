@@ -1,6 +1,8 @@
 const DEFAULT_ADDED_IN_VERSION = 'Version 0.1';
 const IGNORED_VERSIONS = new Set(['Version 1.0']);
 const BACKPACK_MIN_VERSION = { major: 0, minor: 7 };
+const CHRYSALIS_BONUS_MIN_VERSION = { major: 0, minor: 6 };
+const CHRYSALIS_TWO_SLOT_MAX_VERSION = { major: 0, minor: 8 };
 
 function isVersionIgnored(versionStr) {
     return IGNORED_VERSIONS.has(versionStr);
@@ -21,6 +23,20 @@ function getEffectiveSelectedVersion() {
 function isBackpackAvailable() {
     const version = getEffectiveSelectedVersion();
     return !version || compareVersions(version, BACKPACK_MIN_VERSION) >= 0;
+}
+
+function getChrysalisBonusAmount() {
+    const version = getEffectiveSelectedVersion();
+
+    // Unknown versions retain the current six-slot behavior.
+    if (!version) return 6;
+    if (compareVersions(version, CHRYSALIS_BONUS_MIN_VERSION) < 0) return 0;
+    if (compareVersions(version, CHRYSALIS_TWO_SLOT_MAX_VERSION) <= 0) return 2;
+    return 6;
+}
+
+function isChrysalisBonusAvailable() {
+    return getChrysalisBonusAmount() > 0;
 }
 
 function setupVersionSelector() {
@@ -109,7 +125,7 @@ function cleanUpUnavailableItems() {
         }
     }
 
-    if (chrysalisBonusActive && !hasChrysalis()) {
+    if (chrysalisBonusActive && (!isChrysalisBonusAvailable() || !hasChrysalis())) {
         chrysalisBonusActive = false;
     }
 }
