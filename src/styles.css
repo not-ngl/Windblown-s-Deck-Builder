@@ -562,7 +562,7 @@ body.embed-mode {
 }
 
 .embed-mode #deck-summary {
-    background-color: none;
+    background-color: transparent;
 }
 
 /* Wiki content-panel treatment from MediaWiki:Common.css */
@@ -578,7 +578,7 @@ body.embed-mode {
 }
 
 .embed-mode .categories-container {
-    background-color: none;
+    background-color: transparent;
 }
 
 #deck-summary h2 {
