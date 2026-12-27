@@ -1,6 +1,6 @@
 # Windblown's Deck Builder
 
-Plan, validate, and share your builds for **Windblown** with real-time spawn eligibility checking and patch-accurate rules.
+Plan, validate, and share your builds for **Windblown** with real-time spawn eligibility checking for Gifts and Hexes, build-scoped affixes, and full support for **Endless mode** and historical game patches.
 
 ## Live Demo
 [Just here](https://not-ngl.github.io/Windblown-s-Deck-Builder/).
@@ -10,7 +10,8 @@ Plan, validate, and share your builds for **Windblown** with real-time spawn eli
 - **Deck & Build Planner**: Select items across Weapons, Trinkets, Magifishes, Gifts, and Hexes, then equip them in **Build Mode**.
 - **Real-Time Eligibility**: Automatically dims Gifts and Hexes whose `DeckIn` spawn requirements aren't met by your equipped gear and affixes (`DeckOut`).
 - **Build-Scoped Affixes**: Long-press an equipped Weapon or Trinket to configure up to 4 affixes, including their `DeckOut` effects and item-specific custom values.
-- **Version Fidelity**: Adapts item pools, affixes, deck minimums, and slot layouts to the selected game patch:
+- **Light / Dark Theme Toggle**: Switch between *Clear Sky* (Light) and *Cataclysmic* (Dark) themes matching the Windblown Wiki palette.
+- **Version Fidelity**: Available versions are automatically discovered from the Windblown Wiki's `Version_*` pages, and item pools, affixes, deck minimums, and slot layouts adapt to the selected game patch:
   - **0.1-0.2**: No Endless mode, no dedicated Hex slots, no Backpack, no deck minimums.
   - **0.3+**: Unlocks **Endless** mode (more Gifts slots: 18 total).
   - **0.5+**: Enforces deck minimums (8 Weapons, 8 Trinkets, 2 Magifishes, 35 Gifts, 8 Hexes; 80 total).
@@ -41,6 +42,12 @@ Game data and icons are synced from the [Windblown Wiki](https://wiki.gg) (`Modu
 npm run fetch-data                 # Sync wiki modules and cache missing assets
 npm run fetch-data -- --force-assets # Re-download all icons and backgrounds
 ```
+
+## Credits
+
+- **Wiki data, icons & theme palette**: [Windblown Wiki](https://wiki.gg): source for game item/affix modules, icons, backgrounds, and light/dark theme stylesheets.
+- **Header logos**: [Windblown Logo Generator](https://vercel.app) by emoman generated `wdb-logo-dark.png` and `wdb-logo-light.png`: [Light logo preset](https://windblown-logo-generator.vercel.app/?text=Deck+Builder&font=LT+Museum&style=normal&offset=1.5&gc=%2306d8f9&gs=10&c1=%2320dcdf&a1=1&c2=%23ffa8ff&a2=1&c3=%23ffffff&a3=1&c4=%23b3ddf3&a4=1) · [Dark logo preset](https://windblown-logo-generator.vercel.app/?text=Deck+Builder&font=LT+Museum&style=normal&offset=2&gc=%235100ff&gs=10&c1=%231ddcff&a1=1&c2=%23ff2dff&a2=1&c3=%23ffffff&a3=1&c4=%23b3ddf3&a4=1).
+- Merci à [404err0r](https://windblown.wiki.gg/fr/wiki/Utilisateur:404err0r) de m'avoir poussé dans cette *petite* quête secondaire !
 
 ## License
 Tool code: [MIT License](LICENSE)  
