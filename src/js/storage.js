@@ -19,15 +19,23 @@ function applyTheme(theme) {
 
     const darkIcon = document.getElementById('theme-dark-icon');
     const lightIcon = document.getElementById('theme-light-icon');
+    const logo = document.getElementById('site-logo');
     if (darkIcon) {
         darkIcon.setAttribute('src', isLight
             ? './assets/wiki/Cataclysmic_Off_Icon_Old.png'
             : './assets/wiki/Cataclysmic_Icon_Old.png');
+        darkIcon.classList.toggle('is-active', !isLight);
     }
     if (lightIcon) {
         lightIcon.setAttribute('src', isLight
             ? './assets/wiki/Clear_Sky_Icon_Old.png'
             : './assets/wiki/Clear_Sky_Off_Icon_Old.png');
+        lightIcon.classList.toggle('is-active', isLight);
+    }
+    if (logo) {
+        logo.setAttribute('src', isLight
+            ? './assets/wdb-logo-light.png'
+            : './assets/wdb-logo-dark.png');
     }
 
     const toggle = document.getElementById('theme-toggle');

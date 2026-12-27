@@ -82,7 +82,7 @@ function setupVersionSelector() {
 
     dropdown.innerHTML = '';
 
-    availableVersionsList.forEach(version => {
+    [...availableVersionsList].reverse().forEach(version => {
         const option = document.createElement('button');
         const display = version.replace('Version ', '');
         option.type = 'button';
@@ -248,15 +248,19 @@ function isItemAvailable(item, selectedVersionParsed) {
     return true;
 }
 
-function deriveAvailableVersions(data = categoryData) {
-    const versions = new Set([DEFAULT_ADDED_IN_VERSION]);
-    Object.keys(data).forEach(cat => {
-        data[cat].forEach(item => {
-            if (item.raw?.AddedIn) versions.add(item.raw.AddedIn);
-            if (item.raw?.RemovedIn) versions.add(item.raw.RemovedIn);
-            if (item.raw?.AddedBack) versions.add(item.raw.AddedBack);
+function deriveAvailableVersions(data = categoryData, fetchedVersions = null) {
+    const hasFetchedVersions = Array.isArray(fetchedVersions) && fetchedVersions.length > 0;
+    const versions = new Set(hasFetchedVersions ? fetchedVersions : [DEFAULT_ADDED_IN_VERSION]);
+
+    if (!hasFetchedVersions) {
+        Object.keys(data).forEach(cat => {
+            data[cat].forEach(item => {
+                if (item.raw?.AddedIn) versions.add(item.raw.AddedIn);
+                if (item.raw?.RemovedIn) versions.add(item.raw.RemovedIn);
+                if (item.raw?.AddedBack) versions.add(item.raw.AddedBack);
+            });
         });
-    });
+    }
 
     const parsed = Array.from(versions)
         .filter(version => !isVersionIgnored(version))

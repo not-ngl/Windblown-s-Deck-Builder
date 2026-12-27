@@ -8,6 +8,23 @@ async function loadData() {
     const loadedData = {};
 
     try {
+        const fetchedVersionsPromise = (async () => {
+            try {
+                const res = await fetch('./data/versions.json');
+                if (!res.ok) return null;
+
+                const versionsJson = await res.json();
+                const versions = versionsJson?.versions;
+                return Array.isArray(versions)
+                    && versions.length > 0
+                    && versions.every(version => typeof version === 'string' && version.trim().length > 0)
+                    ? versions
+                    : null;
+            } catch {
+                return null;
+            }
+        })();
+
         const promises = [...Object.keys(CONFIG.categories), 'affixes'].map(async (cat) => {
             const res = await fetch(`./data/${cat}.json`);
             if (!res.ok) {
@@ -46,8 +63,9 @@ async function loadData() {
             });
         });
         await Promise.all(promises);
+        const fetchedVersions = await fetchedVersionsPromise;
 
-        const versions = deriveAvailableVersions(loadedData);
+        const versions = deriveAvailableVersions(loadedData, fetchedVersions);
         categoryData = loadedData;
         availableVersionsList = versions;
         return true;
