@@ -239,7 +239,6 @@ function importDeck(e) {
 }
 
 function resetAll() {
-    if (!confirm('Reset deck?')) return;
     closeAffixMenu();
 
     Object.keys(appState.selected).forEach(c => appState.selected[c] = new Set());
