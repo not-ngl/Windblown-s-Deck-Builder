@@ -9,7 +9,7 @@ async function loadData() {
 
     try {
         const promises = [...Object.keys(CONFIG.categories), 'affixes'].map(async (cat) => {
-            const res = await fetch(`../data/${cat}.json`);
+            const res = await fetch(`./data/${cat}.json`);
             if (!res.ok) {
                 throw new Error(`Failed to load ${cat}: ${res.status} ${res.statusText}`);
             }
