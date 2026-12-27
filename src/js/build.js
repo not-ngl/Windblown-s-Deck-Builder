@@ -12,10 +12,6 @@ function hasChrysalis() {
     return currentBuild.hexes.some(hex => hex && hex.name === CONFIG.CHRYSALIS_HEX_NAME);
 }
 
-function getChrysalisBonusAvailable() {
-    return hasChrysalis();
-}
-
 function generateFreshFileDeck() {
     Object.keys(appState.selected).forEach(c => appState.selected[c] = new Set());
 
@@ -56,53 +52,18 @@ function addItemToBuild(item) {
     if (getUsedItemKeys(false).has(item.key)) return;
     if (isAffixCategory(item.category)) clearAffixSelection(item.category, item.key);
 
+    const slots = currentBuild[item.category];
     let added = false;
 
-    if (item.category === 'weapons') {
-        for (let i = 0; i < currentBuild.weapons.length; i++) {
-            if (currentBuild.weapons[i] === null) {
-                currentBuild.weapons[i] = item;
-                added = true;
-                break;
-            }
-        }
-    } else if (item.category === 'trinkets') {
-        for (let i = 0; i < currentBuild.trinkets.length; i++) {
-            if (currentBuild.trinkets[i] === null) {
-                currentBuild.trinkets[i] = item;
-                added = true;
-                break;
-            }
-        }
-    } else if (item.category === 'magifishes') {
-        for (let i = 0; i < currentBuild.magifishes.length; i++) {
-            if (currentBuild.magifishes[i] === null) {
-                currentBuild.magifishes[i] = item;
-                added = true;
-                break;
-            }
-        }
-    } else if (item.category === 'gifts') {
-        for (let i = 0; i < currentBuild.gifts.length; i++) {
-            if (currentBuild.gifts[i] === null) {
-                currentBuild.gifts[i] = item;
-                added = true;
-                break;
-            }
-        }
-    } else if (item.category === 'hexes') {
-        for (let i = 0; i < currentBuild.hexes.length; i++) {
-            if (currentBuild.hexes[i] === null) {
-                currentBuild.hexes[i] = item;
-                added = true;
-                break;
-            }
-        }
-    } else if (!['weapons','trinkets','magifishes','gifts','hexes'].includes(item.category)) {
-        if (currentBuild.backpack === null) {
-            currentBuild.backpack = item;
+    if (Array.isArray(slots)) {
+        const index = slots.indexOf(null);
+        if (index >= 0) {
+            slots[index] = item;
             added = true;
         }
+    } else if (currentBuild.backpack === null) {
+        currentBuild.backpack = item;
+        added = true;
     }
 
     if (added) {
@@ -119,24 +80,13 @@ function removeFromBuildIfPresent(category, itemKey, deferRender = false) {
     if (isAffixCategory(category)) clearAffixSelection(category, itemKey);
     let removed = false;
     let wasChrysalis = false;
+    const slots = currentBuild[category];
 
-    if (category === 'weapons') {
-        const idx = currentBuild.weapons.findIndex(w => w && w.key === itemKey);
-        if (idx >= 0) { currentBuild.weapons[idx] = null; removed = true; }
-    } else if (category === 'trinkets') {
-        const idx = currentBuild.trinkets.findIndex(t => t && t.key === itemKey);
-        if (idx >= 0) { currentBuild.trinkets[idx] = null; removed = true; }
-    } else if (category === 'magifishes') {
-        const idx = currentBuild.magifishes.findIndex(m => m && m.key === itemKey);
-        if (idx >= 0) { currentBuild.magifishes[idx] = null; removed = true; }
-    } else if (category === 'gifts') {
-        const idx = currentBuild.gifts.findIndex(g => g && g.key === itemKey);
-        if (idx >= 0) { currentBuild.gifts[idx] = null; removed = true; }
-    } else if (category === 'hexes') {
-        const idx = currentBuild.hexes.findIndex(h => h && h.key === itemKey);
-        if (idx >= 0) {
-            wasChrysalis = currentBuild.hexes[idx]?.name === CONFIG.CHRYSALIS_HEX_NAME;
-            currentBuild.hexes[idx] = null;
+    if (Array.isArray(slots)) {
+        const index = slots.findIndex(item => item && item.key === itemKey);
+        if (index >= 0) {
+            wasChrysalis = category === 'hexes' && slots[index]?.name === CONFIG.CHRYSALIS_HEX_NAME;
+            slots[index] = null;
             removed = true;
         }
     }
@@ -162,80 +112,40 @@ function removeFromBuildIfPresent(category, itemKey, deferRender = false) {
 
 function removeFromBuildBySlot(type, index) {
     clearAffixSelectionForSlot(type, index);
-    if (type === 'weapon') {
-        if (index >= 0 && index < currentBuild.weapons.length) {
-            const item = currentBuild.weapons[index];
-            if (item) {
-                appState.selected[item.category].add(item.key);
-                const card = document.querySelector(`#grid-${item.category} [data-key="${item.key}"]`);
-                if (card) card.classList.add('selected');
-                currentBuild.weapons[index] = null;
-            }
-        }
-    } else if (type === 'trinket') {
-        if (index >= 0 && index < currentBuild.trinkets.length) {
-            const item = currentBuild.trinkets[index];
-            if (item) {
-                appState.selected[item.category].add(item.key);
-                const card = document.querySelector(`#grid-${item.category} [data-key="${item.key}"]`);
-                if (card) card.classList.add('selected');
-                currentBuild.trinkets[index] = null;
-            }
-        }
-    } else if (type === 'magifish') {
-        if (index >= 0 && index < currentBuild.magifishes.length) {
-            const item = currentBuild.magifishes[index];
-            if (item) {
-                appState.selected[item.category].add(item.key);
-                const card = document.querySelector(`#grid-${item.category} [data-key="${item.key}"]`);
-                if (card) card.classList.add('selected');
-                currentBuild.magifishes[index] = null;
-            }
-        }
-    } else if (type === 'gift') {
-        if (index >= 0 && index < currentBuild.gifts.length) {
-            const item = currentBuild.gifts[index];
-            if (item) {
-                appState.selected[item.category].add(item.key);
-                const card = document.querySelector(`#grid-${item.category} [data-key="${item.key}"]`);
-                if (card) card.classList.add('selected');
-                currentBuild.gifts[index] = null;
-            }
-        }
-    } else if (type === 'hex') {
-        if (index >= 0 && index < currentBuild.hexes.length) {
-            const item = currentBuild.hexes[index];
-            if (item) {
-                appState.selected[item.category].add(item.key);
-                const card = document.querySelector(`#grid-${item.category} [data-key="${item.key}"]`);
-                if (card) card.classList.add('selected');
 
-                const wasChrysalis = item.name === CONFIG.CHRYSALIS_HEX_NAME;
-                currentBuild.hexes[index] = null;
+    const slotCategories = {
+        weapon: 'weapons',
+        trinket: 'trinkets',
+        magifish: 'magifishes',
+        gift: 'gifts',
+        hex: 'hexes'
+    };
+    const category = slotCategories[type];
+    const slots = category ? currentBuild[category] : null;
+    const item = type === 'backpack' ? currentBuild.backpack : slots?.[index];
+    let wasChrysalis = false;
 
-                if (wasChrysalis) {
-                    chrysalisBonusActive = false;
-                    rebuildBuildSection(true);
-                }
-            }
-        }
-    } else if (type === 'backpack') {
-        if (currentBuild.backpack) {
-            appState.selected[currentBuild.backpack.category].add(currentBuild.backpack.key);
-            const card = document.querySelector(`#grid-${currentBuild.backpack.category} [data-key="${currentBuild.backpack.key}"]`);
-            if (card) card.classList.add('selected');
+    if (item) {
+        appState.selected[item.category].add(item.key);
+        const card = document.querySelector(`#grid-${item.category} [data-key="${item.key}"]`);
+        if (card) card.classList.add('selected');
 
-            const wasChrysalis = currentBuild.backpack.name === CONFIG.CHRYSALIS_HEX_NAME;
+        wasChrysalis = (type === 'hex' || type === 'backpack')
+            && item.name === CONFIG.CHRYSALIS_HEX_NAME;
+
+        if (type === 'backpack') {
             currentBuild.backpack = null;
-
-            if (wasChrysalis) {
-                chrysalisBonusActive = false;
-                rebuildBuildSection(true);
-            }
+        } else if (slots && index >= 0 && index < slots.length) {
+            slots[index] = null;
         }
     }
 
-    renderBuildSlots();
+    if (wasChrysalis) {
+        chrysalisBonusActive = false;
+        rebuildBuildSection(true);
+    } else {
+        renderBuildSlots();
+    }
     updateDeckSummary();
 }
 
@@ -252,21 +162,6 @@ function removeFromDeck(category, itemKey) {
         removeFromBuildIfPresent(category, itemKey);
         updateDeckSummary();
     }
-}
-
-function getTotalBuilt() {
-    return (
-        (currentBuild.weapons.filter(x => x).length) +
-        (currentBuild.trinkets.filter(x => x).length) +
-        (currentBuild.magifishes.filter(x => x).length) +
-        (currentBuild.backpack ? 1 : 0) +
-        (currentBuild.hexes.filter(x => x).length) +
-        (currentBuild.gifts.filter(x => x).length)
-    );
-}
-
-function getTotalSlots() {
-    return 2 + 2 + 1 + 1 + getHexSlotCount() + getGiftSlotCount();
 }
 
 // === SPAWN ELIGIBILITY LOGIC ===

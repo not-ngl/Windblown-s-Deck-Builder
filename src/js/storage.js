@@ -30,7 +30,8 @@ function loadFromStorage() {
         selectedVersionParsed = parseVersion(appState.selectedVersion);
         applyVersionConfig();
         clearAffixSelections();
-        
+        cleanUpUnavailableItems();
+
         const select = document.getElementById('version-select');
         if (select && appState.selectedVersion) select.value = appState.selectedVersion;
         
@@ -59,6 +60,9 @@ function exportDeck() {
     data.build.backpack = currentBuild.backpack ? currentBuild.backpack.key : null;
     data.build.hexes = currentBuild.hexes.map(i => i ? i.key : null);
     data.build.gifts = currentBuild.gifts.map(i => i ? i.key : null);
+
+    const baseGifts = endlessMode ? 18 : 6;
+    chrysalisBonusActive = hasChrysalis() && currentBuild.gifts.filter(Boolean).length > baseGifts;
     data.build.affixes = serializeAffixSelections();
     
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -70,6 +74,41 @@ function exportDeck() {
     URL.revokeObjectURL(url);
 }
 
+function validateImport(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('Invalid deck file');
+    }
+
+    const deck = data.deck || {};
+    if (typeof deck !== 'object' || Array.isArray(deck)) {
+        throw new Error('Invalid deck categories');
+    }
+
+    Object.entries(deck).forEach(([category, keys]) => {
+        if (!Object.keys(CONFIG.categories).includes(category) || !Array.isArray(keys)) {
+            throw new Error(`Invalid deck category: ${category}`);
+        }
+
+        const validKeys = new Set((categoryData[category] || []).map(item => item.key));
+        if (keys.some(key => typeof key !== 'string' || !validKeys.has(key))) {
+            throw new Error(`Invalid item in ${category}`);
+        }
+    });
+
+    if (data.build) {
+        if (typeof data.build !== 'object' || Array.isArray(data.build)) {
+            throw new Error('Invalid build');
+        }
+
+        ['weapons', 'trinkets', 'magifishes', 'hexes', 'gifts'].forEach(category => {
+            const keys = data.build[category];
+            if (keys != null && !Array.isArray(keys)) {
+                throw new Error(`Invalid build category: ${category}`);
+            }
+        });
+    }
+}
+
 function importDeck(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -77,11 +116,12 @@ function importDeck(e) {
     reader.onload = () => {
         try {
             const data = JSON.parse(reader.result);
+            validateImport(data);
+            closeAffixMenu();
+
             Object.keys(appState.selected).forEach(c => appState.selected[c] = new Set());
             Object.keys(data.deck || {}).forEach(c => {
-                if (Array.isArray(data.deck[c])) {
-                    data.deck[c].forEach(k => appState.selected[c].add(k));
-                }
+                data.deck[c].forEach(k => appState.selected[c].add(k));
             });
 
             appState.selectedVersion = normalizeVersionSelection(data.gameVersion || appState.selectedVersion);
@@ -89,20 +129,21 @@ function importDeck(e) {
             applyVersionConfig(appState.selectedVersion);
             const select = document.getElementById('version-select');
             if (select) select.value = appState.selectedVersion;
-            
+
             if (typeof data.endless === 'boolean') {
                 endlessMode = data.endless;
             }
+            chrysalisBonusActive = false;
             clearAffixSelections();
-            
+
             if (data.build) {
-                currentBuild.weapons = (data.build.weapons || []).map(key => 
+                currentBuild.weapons = (data.build.weapons || []).map(key =>
                     categoryData.weapons.find(i => i.key === key) || null
                 );
-                currentBuild.trinkets = (data.build.trinkets || []).map(key => 
+                currentBuild.trinkets = (data.build.trinkets || []).map(key =>
                     categoryData.trinkets.find(i => i.key === key) || null
                 );
-                currentBuild.magifishes = (data.build.magifishes || []).map(key => 
+                currentBuild.magifishes = (data.build.magifishes || []).map(key =>
                     categoryData.magifishes.find(i => i.key === key) || null
                 );
                 currentBuild.backpack = categoryData.weapons.find(i => i.key === data.build.backpack) ||
@@ -115,13 +156,13 @@ function importDeck(e) {
                 currentBuild.gifts = (data.build.gifts || []).map(key => key ? categoryData.gifts.find(i => i.key === key) || null : null);
                 deserializeAffixSelections(data.build.affixes);
             }
-            
+
+            cleanUpUnavailableItems();
             cleanUpUnavailableAffixes();
-            renderBuildSlots();
-            saveToStorage();
+            rebuildBuildSection();
             renderAllTabs();
             updateDeckSummary();
-            checkAllDeckEligibility();
+            saveToStorage();
         } catch (err) {
             alert('Invalid file');
         }
@@ -133,30 +174,16 @@ function importDeck(e) {
 function resetAll() {
     if (!confirm('Reset deck?')) return;
     closeAffixMenu();
-    
+
     Object.keys(appState.selected).forEach(c => appState.selected[c] = new Set());
-    
-    currentBuild = {
-        weapons: [null, null],
-        trinkets: [null, null],
-        magifishes: [null],
-        backpack: null,
-        gifts: Array(getGiftSlotCount()).fill(null),
-        hexes: Array(getHexSlotCount()).fill(null)
-    };
-    clearAffixSelections();
-    
+
     endlessMode = false;
-    const endlessCheckbox = document.getElementById('endless-checkbox');
-    if (endlessCheckbox) endlessCheckbox.checked = false;
-    
-    const buildSection = document.getElementById('current-build-section');
-    if (buildSection) {
-        buildSection.classList.remove('build-endless');
-    }
-    
+    chrysalisBonusActive = false;
+    currentBuild = createEmptyBuild(getGiftSlotCount(), getHexSlotCount());
+    clearAffixSelections();
+
     saveToStorage();
     renderAllTabs();
+    rebuildBuildSection();
     updateDeckSummary();
-    renderBuildSlots();
 }

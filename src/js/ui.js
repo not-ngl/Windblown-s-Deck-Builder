@@ -18,7 +18,6 @@ function renderTab(category) {
 
     panel.innerHTML = '';
 
-    const config = CONFIG.categories[category];
     const items = getVisibleItems(category);
 
     const searchBox = document.createElement('div');
@@ -74,7 +73,6 @@ function createCard(category, item) {
     card.className = 'item-card' + (isSelected(category, item.key) ? ' selected' : '');
     card.dataset.key = item.key;
     card.dataset.name = item.name.toLowerCase();
-    card.dataset.desc = item.description.toLowerCase();
     card.dataset.category = category;
 
     const iconWrap = document.createElement('div');
@@ -185,7 +183,6 @@ function createCard(category, item) {
 
 function updateDeckSummary() {
     let total = 0;
-    let valid = true;
     const selectedItemList = [];
 
     Object.keys(CONFIG.categories).forEach(cat => {
@@ -198,8 +195,6 @@ function updateDeckSummary() {
             tabBtn.classList.toggle('valid', config.min == null || count >= config.min);
             tabBtn.querySelector('.tab-info').textContent = config.min == null ? `${count}` : `${count}/${config.min}`;
         }
-
-        if (config.min != null && count < config.min) valid = false;
 
         const catItems = [];
         appState.selected[cat]?.forEach(key => {
@@ -372,69 +367,62 @@ function renderBuildSlots() {
     updateAffixCountIndicators();
 }
 
+function renderSlot(slot, item, slotType, index) {
+    const existingImg = slot.querySelector('img:not([class*="icon"])');
+    if (existingImg) existingImg.remove();
+    const removeBtn = slot.querySelector('.remove-slot-btn');
+    if (removeBtn) removeBtn.remove();
+    slot.classList.remove('filled');
+
+    if (slotType === 'weapon' || slotType === 'trinket') {
+        setupAffixBuildSlot(slot, slotType === 'weapon' ? 'weapons' : 'trinkets', item || null);
+    }
+
+    if (item && item.imageUrl) {
+        slot.classList.add('filled');
+
+        const img = document.createElement('img');
+        img.src = item.imageUrl;
+        img.alt = item.name;
+        img.title = item.name;
+        if (slotType === 'backpack') {
+            img.style.zIndex = '2';
+            slot.style.setProperty('--front-opacity', '0.7');
+        }
+        slot.appendChild(img);
+
+        slot.onclick = (e) => {
+            e.stopPropagation();
+            if (consumeAffixClick(slot)) return;
+            removeFromBuildBySlot(slotType, index);
+        };
+
+        const removeButton = document.createElement('button');
+        removeButton.className = 'remove-slot-btn';
+        removeButton.textContent = '×';
+        removeButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (consumeAffixClick(slot)) return;
+            removeFromBuildBySlot(slotType, index);
+        });
+
+        slot.appendChild(removeButton);
+    } else {
+        slot.onclick = null;
+
+        if (slotType === 'backpack') {
+            slot.style.setProperty('--front-opacity', '1');
+        }
+    }
+}
+
 function renderSlotGroup(containerId, items, slotType) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
-    const slots = container.querySelectorAll('.build-slot');
-
-    slots.forEach((slot) => {
+    container.querySelectorAll('.build-slot').forEach(slot => {
         const index = parseInt(slot.dataset.index);
-
-        // Clear previous content
-        const existingImg = slot.querySelector('img:not([class*="icon"])');
-        if (existingImg) existingImg.remove();
-        const removeBtn = slot.querySelector('.remove-slot-btn');
-        if (removeBtn) removeBtn.remove();
-        slot.classList.remove('filled');
-
-        const item = items[index];
-        if (slotType === 'weapon' || slotType === 'trinket') {
-            setupAffixBuildSlot(slot, slotType === 'weapon' ? 'weapons' : 'trinkets', item || null);
-        }
-        if (item && item.imageUrl) {
-            slot.classList.add('filled');
-
-            if (slotType === 'backpack') {
-                const img = document.createElement('img');
-                img.src = item.imageUrl;
-                img.alt = item.name;
-                img.title = item.name;
-                img.style.zIndex = '2';
-                slot.appendChild(img);
-
-                slot.style.setProperty('--front-opacity', '0.7');
-            } else {
-                const img = document.createElement('img');
-                img.src = item.imageUrl;
-                img.alt = item.name;
-                img.title = item.name;
-                slot.appendChild(img);
-            }
-
-            slot.onclick = (e) => {
-                e.stopPropagation();
-                if (consumeAffixClick(slot)) return;
-                removeFromBuildBySlot(slotType, index);
-            };
-
-            const removeBtn = document.createElement('button');
-            removeBtn.className = 'remove-slot-btn';
-            removeBtn.textContent = '×';
-            removeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (consumeAffixClick(slot)) return;
-                removeFromBuildBySlot(slotType, index);
-            });
-
-            slot.appendChild(removeBtn);
-        } else {
-            slot.onclick = null;
-
-            if (slotType === 'backpack') {
-                slot.style.setProperty('--front-opacity', '1');
-            }
-        }
+        renderSlot(slot, items[index], slotType, index);
     });
 }
 
@@ -443,54 +431,8 @@ function renderSingleSlot(containerId, item, slotType) {
     if (!container) return;
 
     const slot = container.querySelector('.build-slot');
-    const index = parseInt(slot.dataset.index);
-
-    const existingImg = slot.querySelector('img:not([class*="icon"])');
-    if (existingImg) existingImg.remove();
-    const removeBtn = slot.querySelector('.remove-slot-btn');
-    if (removeBtn) removeBtn.remove();
-    slot.classList.remove('filled');
-
-    if (item && item.imageUrl) {
-        slot.classList.add('filled');
-
-        if (slotType === 'backpack') {
-            const img = document.createElement('img');
-            img.src = item.imageUrl;
-            img.alt = item.name;
-            img.title = item.name;
-            img.style.zIndex = '2';
-            slot.appendChild(img);
-            slot.style.setProperty('--front-opacity', '0.7');
-        } else {
-            const img = document.createElement('img');
-            img.src = item.imageUrl;
-            img.alt = item.name;
-            img.title = item.name;
-            slot.appendChild(img);
-        }
-
-        slot.onclick = (e) => {
-            e.stopPropagation();
-            removeFromBuildBySlot(slotType, index);
-        };
-
-        const removeBtn = document.createElement('button');
-        removeBtn.className = 'remove-slot-btn';
-        removeBtn.textContent = '×';
-        removeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            removeFromBuildBySlot(slotType, index);
-        });
-
-        slot.appendChild(removeBtn);
-    } else {
-        slot.onclick = null;
-
-        if (slotType === 'backpack') {
-            slot.style.setProperty('--front-opacity', '1');
-        }
-    }
+    if (!slot) return;
+    renderSlot(slot, item, slotType, parseInt(slot.dataset.index));
 }
 
 function switchTab(tab) {

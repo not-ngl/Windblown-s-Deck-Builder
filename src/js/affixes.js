@@ -67,9 +67,7 @@ function isAffixItemEquipped(category, item) {
 
 function getAffixBindingNames(affix, category) {
     const field = category === 'weapons' ? 'GearWeapon' : 'GearTrinket';
-    const binding = affix.raw?.[field];
-    if (Array.isArray(binding)) return binding;
-    return binding?.__array || [];
+    return getWikiArray(affix.raw?.[field]);
 }
 
 function getAffixBindingIndex(affix, category, item) {
@@ -94,9 +92,7 @@ function getAffixCustomValue(affix, category, item) {
     if (bindingIndex < 0) return null;
 
     const field = category === 'weapons' ? 'CustomValueW' : 'CustomValueT';
-    const customValues = affix.raw?.[field];
-    const values = Array.isArray(customValues) ? customValues : customValues?.__array;
-    if (!Array.isArray(values)) return null;
+    const values = getWikiArray(affix.raw?.[field]);
     return values[bindingIndex] ?? null;
 }
 

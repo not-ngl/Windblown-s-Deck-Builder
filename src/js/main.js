@@ -46,21 +46,15 @@ function setupElements() {
     elements.btnReset = document.getElementById('btn-reset');
     elements.btnExport = document.getElementById('btn-export');
     elements.btnImport = document.getElementById('btn-import');
-    elements.btnFreshFile = document.getElementById('btn-fresh-file')
+    elements.btnFreshFile = document.getElementById('btn-fresh-file');
     elements.importFile = document.getElementById('import-file');
     elements.deckGrid = document.getElementById('deck-grid');
     elements.globalTotal = document.getElementById('global-total');
-    
-    ['weapons', 'trinkets', 'magifishes', 'gifts', 'hexes'].forEach(cat => {
-        const el = document.getElementById(`tab-info-${cat}`);
-        if (el) {
-            elements.tabInfos = elements.tabInfos || {};
-            elements.tabInfos[cat] = el;
-        }
-    });
 }
 
 function initBuildSection() {
+    document.body.classList.toggle('endless-mode-active', endlessMode);
+
     const buildSection = document.createElement('div');
     buildSection.id = 'current-build-section';
     buildSection.className = 'build-collapsed' + (endlessMode ? ' build-endless' : '');
@@ -119,20 +113,22 @@ function buildEquipmentRowHTML() {
     `;
 }
 
+function buildSlotsHTML(slotType, count, extraClass = '') {
+    const className = extraClass ? `build-slot ${extraClass}` : 'build-slot';
+    let html = '';
+    for (let i = 0; i < count; i++) {
+        html += `<div class="${className}" data-slot-type="${slotType}" data-index="${i}"></div>`;
+    }
+    return html;
+}
+
 function buildBuildSectionNormalHTML() {
     const hexCount = getHexSlotCount();
     const giftCount = getGiftSlotCount();
     const giftRows = Math.ceil(giftCount / 6);
 
-    let hexSlotsHTML = '';
-    for (let i = 0; i < hexCount; i++) {
-        hexSlotsHTML += `<div class="build-slot" data-slot-type="hex" data-index="${i}"></div>`;
-    }
-
-    let giftSlotsHTML = '';
-    for (let i = 0; i < giftCount; i++) {
-        giftSlotsHTML += `<div class="build-slot gift-slot" data-slot-type="gift" data-index="${i}"></div>`;
-    }
+    const hexSlotsHTML = buildSlotsHTML('hex', hexCount);
+    const giftSlotsHTML = buildSlotsHTML('gift', giftCount, 'gift-slot');
 
     return `
         <div class="build-slots-wrapper">
@@ -160,15 +156,8 @@ function buildBuildSectionEndlessHTML() {
     const giftCount = getGiftSlotCount();
     const giftRows = Math.ceil(giftCount / 6);
 
-    let hexSlotsHTML = '';
-    for (let i = 0; i < hexCount; i++) {
-        hexSlotsHTML += `<div class="build-slot" data-slot-type="hex" data-index="${i}"></div>`;
-    }
-
-    let giftSlotsHTML = '';
-    for (let i = 0; i < giftCount; i++) {
-        giftSlotsHTML += `<div class="build-slot gift-slot" data-slot-type="gift" data-index="${i}"></div>`;
-    }
+    const hexSlotsHTML = buildSlotsHTML('hex', hexCount);
+    const giftSlotsHTML = buildSlotsHTML('gift', giftCount, 'gift-slot');
 
     return `
         <div class="build-slots-wrapper">
@@ -198,10 +187,7 @@ function buildBuildSectionEndlessHTML() {
 }
 
 function buildBuildSectionHTML() {
-    const hexCount = getHexSlotCount();
-    const giftCount = getGiftSlotCount();
-    const giftRows = Math.ceil(giftCount / 6);
-    const bonusAvailable = getChrysalisBonusAvailable();
+    const bonusAvailable = hasChrysalis();
     const bonusChecked = chrysalisBonusActive && bonusAvailable;
     const bonusDisabled = !bonusAvailable;
 
@@ -234,36 +220,6 @@ function rebuildBuildSection(preserveExpansion = true) {
     initBuildSection();
     renderBuildSlots();
 
-    if (wasExpanded) {
-        const newSection = document.getElementById('current-build-section');
-        if (newSection) {
-            newSection.classList.remove('build-collapsed');
-            newSection.classList.add('build-expanded');
-            const arrow = newSection.querySelector('.build-arrow');
-            if (arrow) arrow.textContent = '▼';
-        }
-    }
-
-    updateBuildSectionLayout();
-}
-
-function toggleEndlessMode(e) {
-    endlessMode = e.target.checked;
-
-    document.body.classList.toggle('endless-mode-active', endlessMode);
-    
-    const oldSection = document.getElementById('current-build-section');
-    const wasExpanded = oldSection && oldSection.classList.contains('build-expanded');
-    
-    saveToStorage();
-    
-    if (oldSection) {
-        oldSection.remove();
-    }
-    
-    initBuildSection();
-    renderBuildSlots();
-    
     const newSection = document.getElementById('current-build-section');
     if (wasExpanded && newSection) {
         newSection.classList.remove('build-collapsed');
@@ -271,12 +227,16 @@ function toggleEndlessMode(e) {
         const arrow = newSection.querySelector('.build-arrow');
         if (arrow) arrow.textContent = '▼';
     }
-    
-    if (newSection && newSection.classList.contains('build-expanded')) {
-        updateDeckSummary();
-    }
 
+    buildMode = !!newSection && newSection.classList.contains('build-expanded');
     updateBuildSectionLayout();
+}
+
+function toggleEndlessMode(e) {
+    endlessMode = e.target.checked;
+    saveToStorage();
+    rebuildBuildSection();
+    updateDeckSummary();
 }
 
 function toggleBuildSection() {
@@ -321,12 +281,11 @@ async function init() {
     appState.currentTab = Object.keys(CONFIG.categories)[0];
     
     setupElements();
-    await loadData();
+    if (!(await loadData())) return;
     setupVersionSelector();
     setupEventListeners();
     renderAllTabs();
     loadFromStorage();
-    updateDeckSummary();
     initBuildSection();
     switchTab(appState.currentTab);
     renderBuildSlots();

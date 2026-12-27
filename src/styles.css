@@ -563,12 +563,6 @@ main {
     transition: transform 0.25s;
 }
 
-.build-count {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--theme-accent);
-}
-
 .build-slots-wrapper {
     overflow-y: auto;
     max-height: calc(50vh - 44px);
@@ -606,7 +600,8 @@ main {
 }
 
 /* === ENDLESS MODE STYLES === */
-.endless-toggle {
+.endless-toggle,
+.chrysalis-bonus {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -643,18 +638,6 @@ main {
     flex-wrap: wrap;
     gap: 0.75rem;
     justify-content: center;
-}
-
-#current-build-section:not(.build-endless) .build-category-group {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.2rem;
-}
-
-#current-build-section:not(.build-endless) .build-category {
-    display: flex;
-    gap: 0.2rem;
 }
 
 /* Endless mode layout */
@@ -708,14 +691,6 @@ main {
     flex-direction: column;
     align-items: center;
     gap: 0.2rem;
-}
-
-.build-category-title {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--theme-content-heading);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .build-category {
@@ -867,10 +842,6 @@ main {
     pointer-events: none;
 }
 
-.build-slot .slot-num {
-    display: none;
-}
-
 .remove-slot-btn {
     position: absolute;
     top: -6px;
@@ -890,17 +861,9 @@ main {
 }
 
 /* === CHRYSALIS BONUS === */
-.chrysalis-bonus {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-left: 0.5rem;
-    padding: 0.3rem 0.6rem;
-    cursor: pointer;
-    transition: all 0.15s;
-}
 
-.chrysalis-bonus:hover:not(.disabled) {
+.chrysalis-bonus:hover:not(.disabled),
+.chrysalis-bonus:has(input:disabled) {
     background: var(--theme-content-border);
 }
 
@@ -1033,11 +996,6 @@ main {
     }
 
     /* Tabs */
-    #tabs {
-        overflow-x: auto;
-        padding: 0 0.5rem;
-    }
-
     .tab-btn {
         gap: 0.2rem;
     }
@@ -1117,11 +1075,6 @@ main {
     #current-build-section.build-endless .build-slot img {
         width: 30px;
         height: 30px;
-    }
-
-    #current-build-section.build-endless .build-category-title {
-        min-width: 55px;
-        font-size: 0.65rem;
     }
 
     #current-build-section.build-endless #build-gifts {

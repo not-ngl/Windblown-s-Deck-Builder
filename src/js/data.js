@@ -1,27 +1,36 @@
+function getWikiArray(value) {
+    if (Array.isArray(value)) return [...value];
+    if (Array.isArray(value?.__array)) return [...value.__array];
+    return [];
+}
+
 async function loadData() {
+    const loadedData = {};
+
     try {
         const promises = [...Object.keys(CONFIG.categories), 'affixes'].map(async (cat) => {
             const res = await fetch(`./data/${cat}.json`);
+            if (!res.ok) {
+                throw new Error(`Failed to load ${cat}: ${res.status} ${res.statusText}`);
+            }
+
             const json = await res.json();
             const name = cat.charAt(0).toUpperCase() + cat.slice(1);
-            const data = json[name];
-            
-            categoryData[cat] = Object.entries(data || {}).map(([key, item]) => {
-                const deckOutRaw = item.DeckOut;
-                let deckOut = [];
-                
-                // Parse DeckOut if it exists 
-                if (deckOutRaw && deckOutRaw.__array) {
-                    deckOut = [...deckOutRaw.__array];
-                }
-                
+            const data = json?.[name];
+            if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                throw new Error(`Invalid data for ${cat}`);
+            }
+
+            loadedData[cat] = Object.entries(data).map(([key, item]) => {
+                const deckOut = getWikiArray(item.DeckOut);
+
                 // augment DeckOut for Trinkets/Magifishes
                 if (cat === 'trinkets' && !deckOut.includes('Trinket')) {
                     deckOut.push('Trinket');
                 } else if (cat === 'magifishes' && !deckOut.includes('Magifish')) {
                     deckOut.push('Magifish');
                 }
-                
+
                 return {
                     key,
                     category: cat,
@@ -31,17 +40,20 @@ async function loadData() {
                         ? `${CONFIG.gameWikiBase}/images/${item.Image.replace(/ /g, '_')}?format=original`
                         : null),
                     raw: item,
-                    deckIn: item.DeckIn?.__array || [],  // Empty array if missing
-                    deckOut: deckOut  // Augmented array
+                    deckIn: getWikiArray(item.DeckIn),
+                    deckOut
                 };
-            }); //.filter(item => !(item.raw.RemovedIn && item.raw.RemovedIn !== null));
+            });
         });
         await Promise.all(promises);
 
-        availableVersionsList = deriveAvailableVersions();
-
+        const versions = deriveAvailableVersions(loadedData);
+        categoryData = loadedData;
+        availableVersionsList = versions;
+        return true;
     } catch (err) {
         console.error('Load failed:', err);
+        return false;
     }
 }
 
