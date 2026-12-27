@@ -53,18 +53,19 @@ function setupElements() {
 }
 
 function initBuildSection() {
-    document.body.classList.toggle('endless-mode-active', endlessMode);
+    const endlessActive = isEndlessModeActive();
+    document.body.classList.toggle('endless-mode-active', endlessActive);
 
     const buildSection = document.createElement('div');
     buildSection.id = 'current-build-section';
-    buildSection.className = 'build-collapsed' + (endlessMode ? ' build-endless' : '');
+    buildSection.className = 'build-collapsed' + (endlessActive ? ' build-endless' : '');
 
     buildSection.innerHTML = buildBuildSectionHTML();
 
     document.body.appendChild(buildSection);
 
     document.getElementById('build-toggle-btn').addEventListener('click', toggleBuildSection);
-    document.getElementById('endless-checkbox').addEventListener('change', toggleEndlessMode);
+    document.getElementById('endless-checkbox')?.addEventListener('change', toggleEndlessMode);
 
     document.getElementById('chrysalis-bonus-checkbox')?.addEventListener('change', (e) => {
         chrysalisBonusActive = e.target.checked && isChrysalisBonusAvailable() && hasChrysalis();
@@ -195,6 +196,14 @@ function buildBuildSectionEndlessHTML() {
 }
 
 function buildBuildSectionHTML() {
+    const endlessAvailable = isEndlessModeAvailable();
+    const endlessActive = isEndlessModeActive();
+    const endlessToggleHTML = endlessAvailable ? `
+            <label class="endless-toggle">
+                <input type="checkbox" id="endless-checkbox" ${endlessActive ? 'checked' : ''}>
+                <span class="endless-label">Endless</span>
+            </label>` : '';
+
     const bonusAmount = getChrysalisBonusAmount();
     const bonusSupported = bonusAmount > 0;
     const bonusAvailable = bonusSupported && hasChrysalis();
@@ -214,13 +223,10 @@ function buildBuildSectionHTML() {
             <button id="build-toggle-btn" class="build-toggle-btn" aria-label="Toggle build section">
                 <span class="build-arrow">▲</span>Build Mode
             </button>
-            <label class="endless-toggle">
-                <input type="checkbox" id="endless-checkbox" ${endlessMode ? 'checked' : ''}>
-                <span class="endless-label">Endless</span>
-            </label>
+            ${endlessToggleHTML}
             ${chrysalisBonusHTML}
         </div>
-        ${endlessMode ? buildBuildSectionEndlessHTML() : buildBuildSectionNormalHTML()}
+        ${endlessActive ? buildBuildSectionEndlessHTML() : buildBuildSectionNormalHTML()}
     `;
 }
 
@@ -248,6 +254,9 @@ function rebuildBuildSection(preserveExpansion = true) {
 }
 
 function toggleEndlessMode(e) {
+    if (!isEndlessModeAvailable()) {
+        e.target.checked = false;
+    }
     endlessMode = e.target.checked;
     saveToStorage();
     rebuildBuildSection();

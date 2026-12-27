@@ -2,7 +2,7 @@ function saveToStorage() {
     const state = {
         selected: {},
         currentTab: appState.currentTab,
-        endless: endlessMode,
+        endless: isEndlessModeActive(),
         selectedVersion: appState.selectedVersion
     };
     Object.keys(appState.selected).forEach(c => {
@@ -22,15 +22,15 @@ function loadFromStorage() {
             }
         });
         if (state.currentTab) appState.currentTab = state.currentTab;
-        if (typeof state.endless === 'boolean') {
-            endlessMode = state.endless;
-            document.body.classList.toggle('endless-mode-active', endlessMode);
-        }
         appState.selectedVersion = normalizeVersionSelection(state.selectedVersion || appState.selectedVersion);
         selectedVersionParsed = parseVersion(appState.selectedVersion);
         applyVersionConfig();
+        if (typeof state.endless === 'boolean') {
+            endlessMode = state.endless;
+        }
         clearAffixSelections();
         cleanUpUnavailableItems();
+        document.body.classList.toggle('endless-mode-active', endlessMode);
 
         const select = document.getElementById('version-select');
         if (select && appState.selectedVersion) select.value = appState.selectedVersion;
@@ -46,7 +46,7 @@ function exportDeck() {
         version: 2,
         gameVersion: appState.selectedVersion,
         timestamp: new Date().toISOString(),
-        endless: endlessMode,
+        endless: isEndlessModeActive(),
         deck: {},
         build: {}
     };
@@ -133,7 +133,7 @@ function importDeck(e) {
             if (select) select.value = appState.selectedVersion;
 
             if (typeof data.endless === 'boolean') {
-                endlessMode = data.endless;
+                endlessMode = data.endless && isEndlessModeAvailable();
             }
             chrysalisBonusActive = false;
             clearAffixSelections();
@@ -167,7 +167,7 @@ function importDeck(e) {
             cleanUpUnavailableAffixes();
 
             if (data.build) {
-                const baseGifts = endlessMode ? 18 : 6;
+                const baseGifts = isEndlessModeActive() ? 18 : 6;
                 chrysalisBonusActive = isChrysalisBonusAvailable()
                     && hasChrysalis()
                     && currentBuild.gifts.length > baseGifts;

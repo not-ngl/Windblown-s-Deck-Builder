@@ -1,6 +1,7 @@
 const DEFAULT_ADDED_IN_VERSION = 'Version 0.1';
 const IGNORED_VERSIONS = new Set(['Version 1.0']);
 const BACKPACK_MIN_VERSION = { major: 0, minor: 7 };
+const ENDLESS_MIN_VERSION = { major: 0, minor: 3 };
 const CHRYSALIS_BONUS_MIN_VERSION = { major: 0, minor: 6 };
 const CHRYSALIS_TWO_SLOT_MAX_VERSION = { major: 0, minor: 8 };
 
@@ -23,6 +24,15 @@ function getEffectiveSelectedVersion() {
 function isBackpackAvailable() {
     const version = getEffectiveSelectedVersion();
     return !version || compareVersions(version, BACKPACK_MIN_VERSION) >= 0;
+}
+
+function isEndlessModeAvailable() {
+    const version = getEffectiveSelectedVersion();
+    return !version || compareVersions(version, ENDLESS_MIN_VERSION) >= 0;
+}
+
+function isEndlessModeActive() {
+    return endlessMode && isEndlessModeAvailable();
 }
 
 function getChrysalisBonusAmount() {
@@ -85,6 +95,10 @@ function handleVersionChange(e) {
 }
 
 function cleanUpUnavailableItems() {
+    if (!isEndlessModeAvailable()) {
+        endlessMode = false;
+    }
+
     const visibleKeys = {};
     Object.keys(CONFIG.categories).forEach(category => {
         visibleKeys[category] = new Set(getVisibleItems(category).map(item => item.key));
