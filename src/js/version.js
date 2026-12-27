@@ -55,46 +55,98 @@ function isChrysalisBonusAvailable() {
     return getChrysalisBonusAmount() > 0;
 }
 
-function setupVersionSelector() {
-    const select = document.getElementById('version-select');
-    if (!select) return;
-    
-    select.innerHTML = '';
-    
-    availableVersionsList.forEach(version => {
-        const option = document.createElement('option');
-        const display = version.replace('Version ', '');
-        option.value = version;
-        option.textContent = display;
-        select.appendChild(option);
+function updateVersionSelectorUI() {
+    const label = document.getElementById('version-label');
+    if (label && appState.selectedVersion) {
+        label.textContent = appState.selectedVersion.replace('Version ', '');
+    }
+
+    document.querySelectorAll('#version-dropdown .version-option').forEach(option => {
+        option.setAttribute('aria-selected', String(option.dataset.version === appState.selectedVersion));
     });
-    
+}
+
+function setVersionDropdownOpen(open) {
+    const button = document.getElementById('version-btn');
+    const dropdown = document.getElementById('version-dropdown');
+    if (!button || !dropdown) return;
+
+    dropdown.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+}
+
+function setupVersionSelector() {
+    const button = document.getElementById('version-btn');
+    const dropdown = document.getElementById('version-dropdown');
+    if (!button || !dropdown) return;
+
+    dropdown.innerHTML = '';
+
+    availableVersionsList.forEach(version => {
+        const option = document.createElement('button');
+        const display = version.replace('Version ', '');
+        option.type = 'button';
+        option.className = 'version-option';
+        option.dataset.version = version;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.textContent = display;
+        dropdown.appendChild(option);
+    });
+
     if (appState.selectedVersion) {
         appState.selectedVersion = normalizeVersionSelection(appState.selectedVersion);
-        select.value = appState.selectedVersion;
         selectedVersionParsed = parseVersion(appState.selectedVersion);
     } else if (availableVersionsList.length > 0) {
         appState.selectedVersion = availableVersionsList[availableVersionsList.length - 1];
-        select.value = appState.selectedVersion;
         selectedVersionParsed = parseVersion(appState.selectedVersion);
     }
+    updateVersionSelectorUI();
     applyVersionConfig();
-    select.addEventListener('change', handleVersionChange);
+
+    button.addEventListener('click', e => {
+        e.stopPropagation();
+        setVersionDropdownOpen(dropdown.hidden);
+    });
+
+    dropdown.addEventListener('click', e => {
+        const option = e.target.closest('.version-option');
+        if (!option || !dropdown.contains(option)) return;
+
+        e.stopPropagation();
+        handleVersionChange(option.dataset.version);
+        setVersionDropdownOpen(false);
+        button.focus();
+    });
+
+    document.addEventListener('click', e => {
+        const toggle = document.getElementById('version-toggle');
+        if (!dropdown.hidden && toggle && !toggle.contains(e.target)) {
+            setVersionDropdownOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !dropdown.hidden) {
+            setVersionDropdownOpen(false);
+            button.focus();
+        }
+    });
 }
 
-function handleVersionChange(e) {
-    const newVersion = e.target.value;
-    if (newVersion === appState.selectedVersion) return;
-    
+function handleVersionChange(newVersion) {
+    if (!newVersion || newVersion === appState.selectedVersion) return;
+
     closeAffixMenu();
     appState.selectedVersion = newVersion;
     selectedVersionParsed = parseVersion(newVersion);
     applyVersionConfig(newVersion);
-    
+    updateVersionSelectorUI();
+
     cleanUpUnavailableItems();
     cleanUpUnavailableAffixes();
     saveToStorage();
-    
+
     renderAllTabs();
     rebuildBuildSection();
     updateDeckSummary();

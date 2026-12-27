@@ -47,6 +47,7 @@ function setupElements() {
     elements.btnExport = document.getElementById('btn-export');
     elements.btnImport = document.getElementById('btn-import');
     elements.btnFreshFile = document.getElementById('btn-fresh-file');
+    elements.themeToggle = document.getElementById('theme-toggle');
     elements.importFile = document.getElementById('import-file');
     elements.deckGrid = document.getElementById('deck-grid');
     elements.globalTotal = document.getElementById('global-total');
@@ -292,6 +293,11 @@ function toggleBuildSection() {
     }
 }
 
+function toggleTheme() {
+    applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+    saveToStorage();
+}
+
 function setupEventListeners() {
     elements.tabs.forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -310,6 +316,8 @@ async function init() {
     appState.currentTab = Object.keys(CONFIG.categories)[0];
     
     setupElements();
+    elements.themeToggle?.addEventListener('click', toggleTheme);
+    applyTheme(getStoredTheme());
     if (!(await loadData())) return;
     setupVersionSelector();
     setupEventListeners();

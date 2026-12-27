@@ -1,7 +1,8 @@
 let appState = {
     selected: {},
     currentTab: null,
-    selectedVersion: null
+    selectedVersion: null,
+    theme: 'dark'
 };
 
 function createEmptyBuild(giftCount = 6, hexCount = 1) {

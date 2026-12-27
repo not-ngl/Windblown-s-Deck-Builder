@@ -22,7 +22,13 @@ const STATIC_ASSETS = [
   { imageName: 'Gifts_Icon.png', fileName: 'Gifts_Icon.png' },
   { imageName: 'Hexes_Icon.png', fileName: 'Hexes_Icon.png' },
   { imageName: 'Site-background-3.jpg', fileName: 'Site-background-3.jpg', query: '51ba32' },
-  { imageName: 'Table-border-purple.png', fileName: 'Table-border-purple.png' }
+  { imageName: 'Table-border-purple.png', fileName: 'Table-border-purple.png' },
+  { imageName: 'Site-background-2.jpg', fileName: 'Site-background-2.jpg' },
+  { imageName: 'Table-border-blue.png', fileName: 'Table-border-blue.png' },
+  { imageName: 'Clear_Sky_Icon_Old.png', fileName: 'Clear_Sky_Icon_Old.png' },
+  { imageName: 'Clear_Sky_Off_Icon_Old.png', fileName: 'Clear_Sky_Off_Icon_Old.png' },
+  { imageName: 'Cataclysmic_Icon_Old.png', fileName: 'Cataclysmic_Icon_Old.png' },
+  { imageName: 'Cataclysmic_Off_Icon_Old.png', fileName: 'Cataclysmic_Off_Icon_Old.png' }
 ];
 
 const LANGUAGES = [

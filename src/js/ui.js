@@ -204,9 +204,33 @@ function createCard(category, item) {
         let touchStart = null;
         let tooltipTimer = null;
 
-        const positionTooltip = (x, y) => {
-            tooltip.style.left = (x + 15) + 'px';
-            tooltip.style.top = (y - tooltip.offsetHeight / 2) + 'px';
+        const positionTooltip = (x, y, isTouch = false) => {
+            const rect = tooltip.getBoundingClientRect();
+            const margin = 8;
+            const offset = 15;
+            const headerHeight = 40; 
+
+            let left, top;
+
+            if (isTouch) {
+                left = x - rect.width / 2;
+                top = y - rect.height - 24;
+                if (top < headerHeight + margin) {
+                    top = y + 24; 
+                }
+            } else {
+                left = x + offset;
+                if (left + rect.width > window.innerWidth - margin) {
+                    left = x - rect.width - offset;
+                }
+                top = y - rect.height / 2;
+            }
+
+            left = Math.max(margin, Math.min(left, window.innerWidth - rect.width - margin));
+            top = Math.max(headerHeight + margin, Math.min(top, window.innerHeight - rect.height - margin));
+
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
         };
 
         const hideTooltip = () => tooltip.classList.remove('visible');

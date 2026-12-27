@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="view-dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,10 +13,18 @@
       <img src="./assets/wdb-logo.png" alt="Windblown's deck builder" style="height:40px; margin-top:6px" />
     </div>
 
-    <div class="version-selector-container">
-      <div class="version-selector">
-        <select id="version-select" title="Select version. Note: Gear descriptions reflect the latest game version only, not version-specific.">
-        </select>
+    <div class="header-controls">
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle light/dark theme" aria-pressed="false" title="Toggle light/dark theme">
+        <img id="theme-dark-icon" src="./assets/wiki/Cataclysmic_Icon_Old.png" alt="" width="20" height="20">
+        <span aria-hidden="true">/</span>
+        <img id="theme-light-icon" src="./assets/wiki/Clear_Sky_Off_Icon_Old.png" alt="" width="20" height="20">
+      </button>
+      <div class="version-toggle" id="version-toggle">
+        <button type="button" id="version-btn" class="version-btn" aria-haspopup="listbox" aria-expanded="false" title="Select version. Note: Gear descriptions reflect the latest game version only, not version-specific.">
+          <span id="version-label">0.99</span>
+          <span class="dropdown-arrow" aria-hidden="true">▼</span>
+        </button>
+        <div id="version-dropdown" class="version-dropdown" role="listbox" hidden></div>
       </div>
     </div>
   </div>

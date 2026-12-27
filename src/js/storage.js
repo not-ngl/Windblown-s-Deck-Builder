@@ -1,9 +1,46 @@
+function getStoredTheme() {
+    try {
+        const stored = localStorage.getItem(CONFIG.storageKey);
+        if (!stored) return 'dark';
+        const state = JSON.parse(stored);
+        return state.theme === 'light' ? 'light' : 'dark';
+    } catch (err) {
+        return 'dark';
+    }
+}
+
+function applyTheme(theme) {
+    const normalized = theme === 'light' ? 'light' : 'dark';
+    const isLight = normalized === 'light';
+    appState.theme = normalized;
+
+    document.documentElement.classList.toggle('view-dark', !isLight);
+    document.documentElement.classList.toggle('view-light', isLight);
+
+    const darkIcon = document.getElementById('theme-dark-icon');
+    const lightIcon = document.getElementById('theme-light-icon');
+    if (darkIcon) {
+        darkIcon.setAttribute('src', isLight
+            ? './assets/wiki/Cataclysmic_Off_Icon_Old.png'
+            : './assets/wiki/Cataclysmic_Icon_Old.png');
+    }
+    if (lightIcon) {
+        lightIcon.setAttribute('src', isLight
+            ? './assets/wiki/Clear_Sky_Icon_Old.png'
+            : './assets/wiki/Clear_Sky_Off_Icon_Old.png');
+    }
+
+    const toggle = document.getElementById('theme-toggle');
+    if (toggle) toggle.setAttribute('aria-pressed', String(isLight));
+}
+
 function saveToStorage() {
     const state = {
         selected: {},
         currentTab: appState.currentTab,
         endless: isEndlessModeActive(),
-        selectedVersion: appState.selectedVersion
+        selectedVersion: appState.selectedVersion,
+        theme: appState.theme
     };
     Object.keys(appState.selected).forEach(c => {
         state.selected[c] = Array.from(appState.selected[c]);
@@ -25,14 +62,16 @@ function loadFromStorage() {
         appState.selectedVersion = normalizeVersionSelection(state.selectedVersion || appState.selectedVersion);
         selectedVersionParsed = parseVersion(appState.selectedVersion);
         applyVersionConfig();
+        if (state.theme === 'light' || state.theme === 'dark') {
+            applyTheme(state.theme);
+        }
         if (typeof state.endless === 'boolean') {
             endlessMode = state.endless;
         }
         cleanUpUnavailableItems();
         document.body.classList.toggle('endless-mode-active', endlessMode);
 
-        const select = document.getElementById('version-select');
-        if (select && appState.selectedVersion) select.value = appState.selectedVersion;
+        updateVersionSelectorUI();
         
         renderAllTabs();
         updateDeckSummary();
@@ -124,8 +163,7 @@ function importDeck(e) {
             appState.selectedVersion = normalizeVersionSelection(data.gameVersion || appState.selectedVersion);
             selectedVersionParsed = parseVersion(appState.selectedVersion);
             applyVersionConfig(appState.selectedVersion);
-            const select = document.getElementById('version-select');
-            if (select) select.value = appState.selectedVersion;
+            updateVersionSelectorUI();
 
             if (typeof data.endless === 'boolean') {
                 endlessMode = data.endless && isEndlessModeAvailable();
