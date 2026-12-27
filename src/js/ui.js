@@ -303,10 +303,10 @@ function renderDeckGrid(items) {
             suppressClick = false;
             clearLongPress();
 
-            if (!buildMode) return;
+            if (!buildMode || !isBackpackAvailable()) return;
             longPressTimer = setTimeout(() => {
                 suppressClick = true;
-                if (currentBuild.backpack === null) {
+                if (isBackpackAvailable() && currentBuild.backpack === null) {
                     currentBuild.backpack = item;
                     renderBuildSlots();
                     updateDeckSummary();
@@ -346,6 +346,10 @@ function renderDeckGrid(items) {
 function renderBuildSlots() {
     const hexCount = getHexSlotCount();
     const giftCount = getGiftSlotCount();
+    const backpackAvailable = isBackpackAvailable();
+    if (!backpackAvailable) {
+        currentBuild.backpack = null;
+    }
     
     if (currentBuild.hexes.length !== hexCount) {
         const preservedHexes = currentBuild.hexes.filter(h => h !== null).slice(0, hexCount);
@@ -361,7 +365,9 @@ function renderBuildSlots() {
     renderSlotGroup('build-weapons', currentBuild.weapons, 'weapon');
     renderSlotGroup('build-trinkets', currentBuild.trinkets, 'trinket');
     renderSlotGroup('build-magifishes', currentBuild.magifishes, 'magifish');
-    renderSingleSlot('build-backpack', currentBuild.backpack, 'backpack');
+    if (backpackAvailable) {
+        renderSingleSlot('build-backpack', currentBuild.backpack, 'backpack');
+    }
     renderSlotGroup('build-hexes', currentBuild.hexes, 'hex');
     renderSlotGroup('build-gifts', currentBuild.gifts, 'gift');
     updateAffixCountIndicators();

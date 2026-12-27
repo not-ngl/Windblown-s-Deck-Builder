@@ -1,5 +1,6 @@
 const DEFAULT_ADDED_IN_VERSION = 'Version 0.1';
 const IGNORED_VERSIONS = new Set(['Version 1.0']);
+const BACKPACK_MIN_VERSION = { major: 0, minor: 7 };
 
 function isVersionIgnored(versionStr) {
     return IGNORED_VERSIONS.has(versionStr);
@@ -15,6 +16,11 @@ function getEffectiveSelectedVersion() {
         return parseVersion(normalizeVersionSelection(appState.selectedVersion));
     }
     return selectedVersionParsed;
+}
+
+function isBackpackAvailable() {
+    const version = getEffectiveSelectedVersion();
+    return !version || compareVersions(version, BACKPACK_MIN_VERSION) >= 0;
 }
 
 function setupVersionSelector() {
@@ -93,7 +99,9 @@ function cleanUpUnavailableItems() {
         });
     });
 
-    if (currentBuild.backpack) {
+    if (!isBackpackAvailable()) {
+        currentBuild.backpack = null;
+    } else if (currentBuild.backpack) {
         const { category, key } = currentBuild.backpack;
         if (!visibleKeys[category]?.has(key)) {
             clearAffixSelection(category, key);

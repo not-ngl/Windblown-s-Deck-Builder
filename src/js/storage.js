@@ -57,7 +57,7 @@ function exportDeck() {
     data.build.weapons = currentBuild.weapons.map(i => i ? i.key : null);
     data.build.trinkets = currentBuild.trinkets.map(i => i ? i.key : null);
     data.build.magifishes = currentBuild.magifishes.map(i => i ? i.key : null);
-    data.build.backpack = currentBuild.backpack ? currentBuild.backpack.key : null;
+    data.build.backpack = isBackpackAvailable() && currentBuild.backpack ? currentBuild.backpack.key : null;
     data.build.hexes = currentBuild.hexes.map(i => i ? i.key : null);
     data.build.gifts = currentBuild.gifts.map(i => i ? i.key : null);
 
@@ -155,6 +155,10 @@ function importDeck(e) {
                 currentBuild.hexes = (data.build.hexes || []).map(key => key ? categoryData.hexes.find(i => i.key === key) || null : null);
                 currentBuild.gifts = (data.build.gifts || []).map(key => key ? categoryData.gifts.find(i => i.key === key) || null : null);
                 deserializeAffixSelections(data.build.affixes);
+            }
+
+            if (!isBackpackAvailable()) {
+                currentBuild.backpack = null;
             }
 
             cleanUpUnavailableItems();

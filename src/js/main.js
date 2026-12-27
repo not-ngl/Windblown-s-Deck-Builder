@@ -81,6 +81,18 @@ function initBuildSection() {
     setupBuildSectionLayout();
 }
 
+function buildBackpackHTML() {
+    if (!isBackpackAvailable()) return '';
+
+    return `
+        <div class="build-category-group" id="group-backpack">
+            <div class="build-category" id="build-backpack">
+                <div class="build-slot" data-slot-type="backpack" data-index="0"></div>
+            </div>
+        </div>
+    `;
+}
+
 function buildEquipmentRowHTML() {
     return `
         <div class="build-equipment-row">
@@ -104,11 +116,7 @@ function buildEquipmentRowHTML() {
                 </div>
             </div>
 
-            <div class="build-category-group" id="group-backpack">
-                <div class="build-category" id="build-backpack">
-                    <div class="build-slot" data-slot-type="backpack" data-index="0"></div>
-                </div>
-            </div>
+            ${buildBackpackHTML()}
         </div>
     `;
 }

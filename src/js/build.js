@@ -34,7 +34,7 @@ function generateFreshFileDeck() {
 function getUsedItemKeys(includeBackpack = true) {
     const keys = new Set();
     Object.keys(currentBuild).forEach(cat => {
-        if (cat === 'backpack' && !includeBackpack) return;
+        if (cat === 'backpack' && (!includeBackpack || !isBackpackAvailable())) return;
         if (Array.isArray(currentBuild[cat])) {
             currentBuild[cat].forEach(item => {
                 if (item) keys.add(item.key);
@@ -61,7 +61,7 @@ function addItemToBuild(item) {
             slots[index] = item;
             added = true;
         }
-    } else if (currentBuild.backpack === null) {
+    } else if (isBackpackAvailable() && currentBuild.backpack === null) {
         currentBuild.backpack = item;
         added = true;
     }
@@ -111,6 +111,11 @@ function removeFromBuildIfPresent(category, itemKey, deferRender = false) {
 }
 
 function removeFromBuildBySlot(type, index) {
+    if (type === 'backpack' && !isBackpackAvailable()) {
+        currentBuild.backpack = null;
+        return;
+    }
+
     clearAffixSelectionForSlot(type, index);
 
     const slotCategories = {
