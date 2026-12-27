@@ -8,6 +8,118 @@ document.addEventListener('pointerdown', e => {
     });
 }, true);
 
+function attachLongPress(element, {
+    delay,
+    moveThreshold,
+    shouldStart = () => true,
+    canLongPress = () => true,
+    shouldLongPress = () => true,
+    requireStartOnLongPress = true,
+    onLongPress,
+    onClick,
+    checkDragOnUp = true,
+    clearStartOnMove = false,
+    suppressOnCancel = true,
+    resetSuppressAfter = 0
+}) {
+    let timer = null;
+    let start = null;
+    let suppressClick = false;
+
+    const clearTimer = () => {
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+    };
+
+    const cancel = () => {
+        start = null;
+        clearTimer();
+    };
+
+    const checkDrag = e => {
+        if (!start) return;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > moveThreshold) {
+            suppressClick = true;
+            clearTimer();
+            if (clearStartOnMove) start = null;
+        }
+    };
+
+    const consumeClick = () => {
+        const shouldSuppress = suppressClick;
+        suppressClick = false;
+        return shouldSuppress;
+    };
+
+    element.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (!shouldStart(e)) return;
+
+        start = { x: e.clientX, y: e.clientY };
+        suppressClick = false;
+        clearTimer();
+
+        if (!canLongPress()) return;
+        timer = setTimeout(() => {
+            timer = null;
+            if ((requireStartOnLongPress && !start) || !shouldLongPress()) return;
+            suppressClick = true;
+            onLongPress?.();
+        }, delay);
+    });
+
+    element.addEventListener('pointermove', checkDrag);
+    element.addEventListener('pointerup', e => {
+        if (checkDragOnUp) checkDrag(e);
+        cancel();
+        if (suppressClick && resetSuppressAfter > 0) {
+            setTimeout(() => { suppressClick = false; }, resetSuppressAfter);
+        }
+    });
+
+    const cancelPointer = () => {
+        if (suppressOnCancel && start) suppressClick = true;
+        cancel();
+    };
+    element.addEventListener('pointercancel', cancelPointer);
+    element.addEventListener('pointerleave', cancelPointer);
+
+    if (onClick) {
+        element.addEventListener('click', e => {
+            const shouldSuppress = consumeClick();
+            cancel();
+            if (!shouldSuppress) onClick(e);
+        });
+    }
+
+    return {
+        consumeClick,
+        cancel,
+        reset: () => {
+            cancel();
+            suppressClick = false;
+        }
+    };
+}
+
+function sortCategoryItems(items, category) {
+    const sorted = [...items];
+    if (category !== 'gifts') {
+        return sorted.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    return sorted.sort((a, b) => {
+        const typeA = a.raw?.Type || 'Uncategorized';
+        const typeB = b.raw?.Type || 'Uncategorized';
+        if (typeA === 'General' && typeB !== 'General') return -1;
+        if (typeB === 'General' && typeA !== 'General') return 1;
+        if (typeA !== typeB) return typeA.localeCompare(typeB);
+        return a.name.localeCompare(b.name);
+    });
+}
+
 function renderAllTabs() {
     Object.keys(CONFIG.categories).forEach(renderTab);
 }
@@ -18,7 +130,7 @@ function renderTab(category) {
 
     panel.innerHTML = '';
 
-    const items = getVisibleItems(category);
+    const items = sortCategoryItems(getVisibleItems(category), category);
 
     const searchBox = document.createElement('div');
     searchBox.className = 'search-box';
@@ -37,28 +149,18 @@ function renderTab(category) {
 
     if (category === 'gifts') {
         const types = [...new Set(items.map(item => item.raw?.Type || 'Uncategorized'))];
-        types.sort((a, b) => {
-            if (a === 'General') return -1;
-            if (b === 'General') return 1;
-            return a.localeCompare(b);
-        });
-
         types.forEach(type => {
             const header = document.createElement('div');
             header.className = 'section-header';
             header.textContent = type;
             grid.appendChild(header);
 
-            const typeItems = items
-                .filter(item => (item.raw?.Type || 'Uncategorized') === type)
-                .sort((a, b) => a.name.localeCompare(b.name));
-
+            const typeItems = items.filter(item => (item.raw?.Type || 'Uncategorized') === type);
             typeItems.forEach(item => {
                 grid.appendChild(createCard(category, item));
             });
         });
     } else {
-        items.sort((a, b) => a.name.localeCompare(b.name));
         items.forEach(item => {
             grid.appendChild(createCard(category, item));
         });
@@ -82,8 +184,6 @@ function createCard(category, item) {
         const img = document.createElement('img');
         img.src = item.imageUrl;
         img.alt = item.name;
-        img.width = 64;
-        img.height = 64;
         img.loading = 'lazy';
 
         const tooltip = document.createElement('div');
@@ -204,20 +304,7 @@ function updateDeckSummary() {
             }
         });
 
-        if (cat === 'gifts') {
-            catItems.sort((a, b) => {
-                const typeA = a.raw?.Type || 'Uncategorized';
-                const typeB = b.raw?.Type || 'Uncategorized';
-                if (typeA === 'General' && typeB !== 'General') return -1;
-                if (typeB === 'General' && typeA !== 'General') return 1;
-                if (typeA !== typeB) return typeA.localeCompare(typeB);
-                return a.name.localeCompare(b.name);
-            });
-        } else {
-            catItems.sort((a, b) => a.name.localeCompare(b.name));
-        }
-
-        selectedItemList.push(...catItems);
+        selectedItemList.push(...sortCategoryItems(catItems, cat));
     });
 
     if (CONFIG.globalMinTotal == null) {
@@ -246,18 +333,8 @@ function renderDeckGrid(items) {
     const LONG_PRESS_DELAY = 500;
 
     items.forEach(item => {
-        // Check eligibility
-        let isIneligible = false;
-        let requirementHint = [];
-
-        if ((item.category === 'gifts' || item.category === 'hexes')) {
-            const eligibility = isItemEligible(item);
-            isIneligible = !eligibility.eligible;
-            requirementHint = eligibility.requiredEffects;
-        }
-
         const deckItem = document.createElement('div');
-        deckItem.className = 'deck-item' + (isIneligible ? ' ineligible' : '');
+        deckItem.className = 'deck-item';
         deckItem.dataset.key = item.key;
         deckItem.dataset.category = item.category;
 
@@ -269,43 +346,12 @@ function renderDeckGrid(items) {
             deckItem.appendChild(img);
         }
 
-        // requirement hint for tooltip
-        deckItem.dataset.requirementHint = requirementHint.join(', ');
-
-        let longPressTimer = null;
-        let suppressClick = false;
-        let start = null;
-
-        const clearLongPress = () => {
-            if (longPressTimer) {
-                clearTimeout(longPressTimer);
-                longPressTimer = null;
-            }
-        };
-
-        const checkDrag = e => {
-            if (!start) return;
-            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP_MOVE_THRESHOLD) {
-                suppressClick = true;
-                clearLongPress();
-            }
-        };
-
-        const cancelPointer = () => {
-            if (start) suppressClick = true;
-            start = null;
-            clearLongPress();
-        };
-
-        deckItem.addEventListener('pointerdown', e => {
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-            start = { x: e.clientX, y: e.clientY };
-            suppressClick = false;
-            clearLongPress();
-
-            if (!buildMode || !isBackpackAvailable()) return;
-            longPressTimer = setTimeout(() => {
-                suppressClick = true;
+        attachLongPress(deckItem, {
+            delay: LONG_PRESS_DELAY,
+            moveThreshold: TAP_MOVE_THRESHOLD,
+            canLongPress: () => buildMode && isBackpackAvailable(),
+            requireStartOnLongPress: false,
+            onLongPress: () => {
                 if (isBackpackAvailable() && currentBuild.backpack === null) {
                     currentBuild.backpack = item;
                     renderBuildSlots();
@@ -313,29 +359,13 @@ function renderDeckGrid(items) {
                     deckItem.style.transform = 'scale(1.15)';
                     setTimeout(() => deckItem.style.transform = '', 150);
                 }
-            }, LONG_PRESS_DELAY);
-        });
-
-        deckItem.addEventListener('pointermove', checkDrag);
-        deckItem.addEventListener('pointerup', e => {
-            checkDrag(e);
-            start = null;
-            clearLongPress();
-        });
-        deckItem.addEventListener('pointercancel', cancelPointer);
-        deckItem.addEventListener('pointerleave', cancelPointer);
-
-        deckItem.addEventListener('click', () => {
-            const shouldSuppress = suppressClick;
-            suppressClick = false;
-            start = null;
-            clearLongPress();
-
-            if (shouldSuppress) return;
-            if (buildMode) {
-                addItemToBuild(item);
-            } else {
-                removeFromDeck(item.category, item.key);
+            },
+            onClick: () => {
+                if (buildMode) {
+                    addItemToBuild(item);
+                } else {
+                    removeFromDeck(item.category, item.key);
+                }
             }
         });
 
@@ -394,7 +424,6 @@ function renderSlot(slot, item, slotType, index) {
         img.title = item.name;
         if (slotType === 'backpack') {
             img.style.zIndex = '2';
-            slot.style.setProperty('--front-opacity', '0.7');
         }
         slot.appendChild(img);
 
@@ -416,10 +445,6 @@ function renderSlot(slot, item, slotType, index) {
         slot.appendChild(removeButton);
     } else {
         slot.onclick = null;
-
-        if (slotType === 'backpack') {
-            slot.style.setProperty('--front-opacity', '1');
-        }
     }
 }
 

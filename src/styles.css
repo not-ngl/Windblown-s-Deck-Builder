@@ -381,29 +381,28 @@ main {
     word-break: break-word;
 }
 
-.item-name {
-    font-weight: 600;
-    font-size: 0.85rem;
-    margin-bottom: 0.3rem;
-}
-
 /* === DECK SUMMARY SIDEBAR === */
 #deck-summary {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    background: var(--theme-content-background);
-    border: 1px solid var(--theme-content-border);
     padding: 1rem;
     position: sticky;
     top: 80px;
     overflow-x: hidden;
     overflow-y: auto;
+    color: var(--theme-content-text);
+    background-color: rgba(var(--theme-content-bg-rgb), var(--wiki-content-background-opacity));
+    border: 1px solid var(--theme-content-border);
+    border-image-source: var(--wiki-content-border-image);
+    border-image-slice: 30;
+    border-image-repeat: repeat;
+    border-image-width: 9px;
+    border-radius: 10px;
 }
 
 /* Wiki content-panel treatment from MediaWiki:Common.css */
-.categories-container,
-#deck-summary {
+.categories-container {
     color: var(--theme-content-text);
     background-color: rgba(var(--theme-content-bg-rgb), var(--wiki-content-background-opacity));
     border: 1px solid var(--theme-content-border);
@@ -526,7 +525,8 @@ main {
     outline-offset: 1px;
 }
 
-.actions button:first-child {
+.actions button:first-child,
+#btn-import {
     border-color: var(--theme-accent);
     color: var(--theme-accent);
     background: rgba(var(--theme-content-bg-rgb), 0.05);
@@ -595,7 +595,6 @@ main {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 1rem;
     padding: 0.75rem 1rem;
     justify-content: center;
 }
@@ -736,32 +735,20 @@ main {
     justify-content: center;
 }
 
-/* Weapon slots */
-.build-slot[data-slot-type="weapon"] {
-    background: none;
-    border: 2px solid #fff;
-    border-radius: 0;
-}
-
-.build-slot[data-slot-type="weapon"][data-index="0"] {
-    border-radius: 8px 0 0 8px;
-}
-
-.build-slot[data-slot-type="weapon"][data-index="1"] {
-    border-radius: 0 8px 8px 0;
-}
-
-/* Trinket slots */
+/* Weapon & trinket slots */
+.build-slot[data-slot-type="weapon"],
 .build-slot[data-slot-type="trinket"] {
     background: none;
     border: 2px solid #fff;
     border-radius: 0;
 }
 
+.build-slot[data-slot-type="weapon"][data-index="0"],
 .build-slot[data-slot-type="trinket"][data-index="0"] {
     border-radius: 8px 0 0 8px;
 }
 
+.build-slot[data-slot-type="weapon"][data-index="1"],
 .build-slot[data-slot-type="trinket"][data-index="1"] {
     border-radius: 0 8px 8px 0;
 }
@@ -898,21 +885,6 @@ main {
     cursor: not-allowed;
 }
 
-.chrysalis-bonus.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    background: #f0f0f0;
-}
-
-.chrysalis-bonus.disabled .bonus-label {
-    color: #999;
-}
-
-.chrysalis-bonus.enabled {
-    background: linear-gradient(135deg, rgba(var(--theme-content-bg-rgb), 0.15) 0%, rgba(var(--theme-content-bg-rgb), 0.25) 100%);
-    border-color: #10b981;
-}
-
 .chrysalis-bonus input[type="checkbox"] {
     width: 16px;
     height: 16px;
@@ -927,10 +899,6 @@ main {
     transition: color 0.15s;
 }
 
-.chrysalis-bonus.enabled .bonus-label {
-    color: #059669;
-}
-
 /* Gift grid rows based on data-rows attribute */
 #current-build-section.build-endless #build-gifts[data-rows="4"] {
     display: grid;
@@ -939,24 +907,7 @@ main {
     gap: 0.2rem;
 }
 
-#build-gifts .build-slot.bonus-slot {
-    border-style: solid;
-    border-color: #a855f7;
-    background: linear-gradient(135deg, rgba(var(--theme-content-bg-rgb), 0.1) 0%, rgba(var(--theme-content-bg-rgb), 0.2) 100%);
-}
-
-#build-gifts .build-slot.bonus-slot.filled {
-    border-color: var(--theme-accent);
-    background: var(--theme-content-background);
-}
-
 /* === BUTTONS === */
-#btn-import {
-    border-color: var(--theme-accent);
-    color: var(--theme-accent);
-    background: rgba(var(--theme-content-bg-rgb), 0.05);
-}
-
 #btn-import:hover {
     border-color: var(--theme-accent-hover);
     background: var(--theme-content-background);
@@ -1078,11 +1029,7 @@ main {
         height: 46px;
     }
 
-    .build-slot img {
-        width: 38px;
-        height: 38px;
-    }
-
+    .build-slot img,
     .build-slot.filled img {
         width: 38px;
         height: 38px;
@@ -1128,7 +1075,6 @@ main {
         gap: 0.2rem;
     }
 
-    #current-build-section:not(.build-endless) .build-slots-container,
     #current-build-section.build-endless .build-slots-container {
         flex-direction: column;
         flex-wrap: nowrap;
@@ -1140,6 +1086,7 @@ main {
     #current-build-section:not(.build-endless) .build-slots-container {
         flex-direction: row;
         flex-wrap: wrap;
+        align-items: center;
         gap: 0.2rem;
         padding: 0.75rem 0.25rem;
     }
@@ -1177,17 +1124,17 @@ main {
         gap: 0.2rem;
     }
 
-    #current-build-section.build-endless .build-box-left,
+    #current-build-section.build-endless .build-box-left {
+        width: 100%;
+    }
+
     #current-build-section.build-endless .build-box-right {
         width: 100%;
+        align-items: center;
     }
 
     #current-build-section.build-endless .build-row {
         justify-content: center;
-    }
-
-    #current-build-section.build-endless .build-box-right {
-        align-items: center;
     }
 
     /* Chrysalis bonus */
@@ -1338,24 +1285,6 @@ main {
     display: flex;
     gap: 0.4rem;
     width: 100%;
-}
-
-.affix-selected-icon {
-    flex: 0 0 auto;
-    width: 20px;
-    height: 20px;
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.affix-selected-item[data-rarity="Common"] .affix-selected-icon,
-.affix-selected-item[data-rarity="Uncommon"] .affix-selected-icon {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd9aa' stroke='%23ffd9aa' d='M12 2L22 12L12 22L2 12Z'/%3E%3C/svg%3E");
-}
-
-.affix-selected-item[data-rarity="Rare"] .affix-selected-icon {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd218' stroke='%23ffd218' d='M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z'/%3E%3C/svg%3E");
 }
 
 .affix-selected-description {

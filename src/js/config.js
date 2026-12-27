@@ -1,13 +1,13 @@
 const CONFIG = {
     gameWikiBase: 'https://windblown.wiki.gg',
     categories: {
-        weapons: { label: 'Weapons', min: 8 },
-        trinkets: { label: 'Trinkets', min: 8 },
-        magifishes: { label: 'Magifishes', min: 2 },
-        gifts: { label: 'Gifts', min: 35 },
-        hexes: { label: 'Hexes', min: 8 }
+        weapons: { label: 'Weapons', min: null },
+        trinkets: { label: 'Trinkets', min: null },
+        magifishes: { label: 'Magifishes', min: null },
+        gifts: { label: 'Gifts', min: null },
+        hexes: { label: 'Hexes', min: null }
     },
-    globalMinTotal: 80,
+    globalMinTotal: null,
     storageKey: 'deck_builder_state',
     CHRYSALIS_HEX_NAME: 'Random Chrysalis Hex'
 };

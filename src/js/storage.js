@@ -28,7 +28,6 @@ function loadFromStorage() {
         if (typeof state.endless === 'boolean') {
             endlessMode = state.endless;
         }
-        clearAffixSelections();
         cleanUpUnavailableItems();
         document.body.classList.toggle('endless-mode-active', endlessMode);
 
@@ -61,10 +60,6 @@ function exportDeck() {
     data.build.hexes = currentBuild.hexes.map(i => i ? i.key : null);
     data.build.gifts = currentBuild.gifts.map(i => i ? i.key : null);
 
-    // const baseGifts = endlessMode ? 18 : 6;
-    // chrysalisBonusActive = isChrysalisBonusAvailable()
-    //     && hasChrysalis()
-    //     && currentBuild.gifts.length > baseGifts;
     data.build.affixes = serializeAffixSelections();
     
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

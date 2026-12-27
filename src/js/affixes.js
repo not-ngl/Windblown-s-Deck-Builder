@@ -211,11 +211,8 @@ function cleanUpUnavailableAffixes() {
 function clearAffixBuildSlot(element) {
     const state = element._affixSlotState;
     if (state) {
-        clearTimeout(state.timer);
-        state.timer = null;
-        state.start = null;
+        state.reset();
         state.item = null;
-        state.suppressClick = false;
     }
 
     delete element.dataset.affixCategory;
@@ -225,72 +222,35 @@ function clearAffixBuildSlot(element) {
 
 function consumeAffixClick(element) {
     const state = element._affixSlotState;
-    if (!state?.suppressClick) return false;
-    state.suppressClick = false;
-    return true;
+    if (!state) return false;
+    return state.consumeClick();
 }
 
 function initializeAffixBuildSlot(element) {
     if (element._affixSlotState) return element._affixSlotState;
 
-    const state = { item: null, timer: null, start: null, suppressClick: false };
-    element._affixSlotState = state;
-
-    const clearTimer = () => {
-        if (state.timer) clearTimeout(state.timer);
-        state.timer = null;
-    };
-
-    element.addEventListener('pointerdown', e => {
-        const current = state.item;
-        if (!current || e.target.closest?.('.remove-slot-btn')) return;
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-        state.start = { x: e.clientX, y: e.clientY };
-        state.suppressClick = false;
-        clearTimer();
-        state.timer = setTimeout(() => {
-            state.timer = null;
-            if (!state.start || !state.item) return;
-            state.suppressClick = true;
+    const state = attachLongPress(element, {
+        delay: AFFIX_LONG_PRESS_DELAY,
+        moveThreshold: AFFIX_MOVE_THRESHOLD,
+        shouldStart: e => !!state.item && !e.target.closest?.('.remove-slot-btn'),
+        shouldLongPress: () => !!state.item,
+        clearStartOnMove: true,
+        checkDragOnUp: false,
+        suppressOnCancel: false,
+        resetSuppressAfter: 350,
+        onLongPress: () => {
             openAffixMenu(state.item.category, state.item.item, element);
-        }, AFFIX_LONG_PRESS_DELAY);
-    });
-
-    element.addEventListener('pointermove', e => {
-        if (!state.start) return;
-        if (Math.hypot(e.clientX - state.start.x, e.clientY - state.start.y) > AFFIX_MOVE_THRESHOLD) {
-            state.suppressClick = true;
-            state.start = null;
-            clearTimer();
         }
     });
-
-    element.addEventListener('pointerup', () => {
-        state.start = null;
-        clearTimer();
-        if (state.suppressClick) {
-            setTimeout(() => { state.suppressClick = false; }, 350);
-        }
-    });
-    element.addEventListener('pointercancel', () => {
-        state.start = null;
-        clearTimer();
-    });
-    element.addEventListener('pointerleave', () => {
-        state.start = null;
-        clearTimer();
-    });
-
+    state.item = null;
+    element._affixSlotState = state;
     return state;
 }
 
 function setupAffixBuildSlot(element, category, item) {
     if (!isAffixCategory(category)) return;
     const state = initializeAffixBuildSlot(element);
-    clearTimeout(state.timer);
-    state.timer = null;
-    state.start = null;
+    state.cancel();
 
     if (!item) {
         clearAffixBuildSlot(element);
