@@ -1630,3 +1630,29 @@ body.embed-mode {
     text-align: center;
     pointer-events: none;
 }
+
+.embed-mode .item-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 0.35rem;
+}
+
+.embed-mode .item-icon-wrapper,
+.embed-mode .item-card::before {
+    width: 82px;
+}
+
+.embed-mode .item-icon-wrapper img {
+    width: 72px;
+    height: 72px;
+}
+
+.embed-mode .deck-grid {
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 0.35rem;
+}
+
+.embed-mode .deck-item img {
+    width: 48px;
+    height: 48px;
+}
+
